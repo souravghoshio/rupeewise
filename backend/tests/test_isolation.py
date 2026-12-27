@@ -39,7 +39,8 @@ def test_another_users_row_looks_missing(asha, ravi, ravis):
             missing = asha.request(method, missing_path, **kwargs)
             assert theirs.status_code == 404, (method, path)
             assert theirs.json() == missing.json()
-    assert ravi.get("/accounts").json()[0]["name"] == "Ravi secret"
+    # One test is one database transaction, so created_at ties and the order is arbitrary.
+    assert {a["name"] for a in ravi.get("/accounts").json()} == {"Ravi secret", "Ravi other"}
     assert ravi.get(f"/transactions/{ravis['entry']['id']}").status_code == 200
 
 

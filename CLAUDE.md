@@ -1,6 +1,6 @@
 # RupeeWise
 
-Read README.md for setup and docs/SPEC.md for requirements. Phase 1 is done; Phase 2 is next.
+Read README.md for setup and docs/SPEC.md for requirements. Phases 1 and 2 are done; Phase 3 is next.
 
 ## Working rules
 
