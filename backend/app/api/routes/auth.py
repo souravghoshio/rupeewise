@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import ClientIp, CurrentUser, DbSession
 from app.core.security import create_access_token
 from app.models import User
 from app.schemas.auth import (
@@ -28,8 +28,8 @@ def register(data: RegisterRequest, db: DbSession) -> AuthResponse:
 
 
 @router.post("/login")
-def login(data: LoginRequest, db: DbSession) -> AuthResponse:
-    return _auth_response(AuthService(db).login(data))
+def login(data: LoginRequest, db: DbSession, client_ip: ClientIp) -> AuthResponse:
+    return _auth_response(AuthService(db).login(data, client_ip))
 
 
 @router.get("/me")

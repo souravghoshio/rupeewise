@@ -18,6 +18,7 @@ Read README.md for setup and docs/SPEC.md for requirements. Phases 1 to 3 are do
 - Balance = opening balance + income - expenses + transfers in - transfers out. Never store it.
 - Raise `AppError` subclasses so every error keeps the same shape.
 - A model change needs an Alembic migration; `test_models_and_migrations_match` checks this.
+- `deploy/` packages the API for AWS Lambda (docs/DEPLOY.md). Lambda keeps no files or memory between runs, so store state in the database.
 - Run `python -m pytest` and `ruff check .` in `backend/`.
 
 ## Frontend

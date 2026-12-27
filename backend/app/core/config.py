@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     migration_database_url: SecretStr | None = None
     jwt_secret_key: SecretStr = Field(min_length=32)
     access_token_expire_minutes: int = Field(default=60 * 24 * 7, gt=0)
+    allow_registration: bool = True
     cors_origins: str = "http://localhost:8081"
     environment: Literal["development", "production"] = "development"
 

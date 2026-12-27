@@ -3,10 +3,12 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
-from sqlalchemy import select
+from fastapi.testclient import TestClient
+from sqlalchemy import select, update
 
 from app.core.config import get_settings
-from app.models import Category, User
+from app.main import app
+from app.models import Category, LoginAttempt, User
 from app.repositories.user_repository import UserRepository
 
 
@@ -173,3 +175,80 @@ def test_an_invalid_new_name_is_rejected(asha, name):
 
 def test_changing_the_name_needs_a_login(client):
     assert client.patch("/auth/me", json={"full_name": "Asha Rao"}).status_code == 401
+
+
+def log_in(client, password="wrong", email="asha@example.com"):
+    return client.post("/auth/login", json={"email": email, "password": password})
+
+
+def client_at(address: str) -> TestClient:
+    return TestClient(app, client=(address, 50000))
+
+
+def test_repeated_wrong_passwords_block_even_the_right_one(client, register):
+    register()
+    assert [log_in(client).status_code for _ in range(5)] == [401] * 5
+    blocked = log_in(client, "correct-horse")
+    assert blocked.status_code == 429
+    assert blocked.json()["error"]["code"] == "too_many_attempts"
+
+
+def test_unknown_emails_are_limited_the_same_way(client):
+    statuses = [log_in(client, email="no@example.com").status_code for _ in range(6)]
+    assert statuses == [401] * 5 + [429]
+
+
+def test_a_block_covers_only_that_email_and_address(client, register):
+    register()
+    register(email="ravi@example.com")
+    for _ in range(6):
+        log_in(client)
+    assert log_in(client, "correct-horse", "ravi@example.com").status_code == 200
+    assert log_in(client_at("203.0.113.9"), "correct-horse").status_code == 200
+
+
+def test_guessing_from_many_addresses_is_limited_too(client, register):
+    register()
+    for i in range(30):
+        assert log_in(client_at(f"203.0.113.{i}")).status_code == 401
+    assert log_in(client_at("198.51.100.1"), "correct-horse").status_code == 429
+
+
+def test_a_forged_forwarding_header_does_not_avoid_the_limit(client, register):
+    register()
+    for i in range(6):
+        response = client.post(
+            "/auth/login",
+            json={"email": "asha@example.com", "password": "wrong"},
+            headers={"X-Forwarded-For": f"203.0.113.{i}"},
+        )
+    assert response.status_code == 429
+
+
+def test_a_block_ends_after_the_window(client, db, register):
+    register()
+    for _ in range(6):
+        log_in(client)
+    db.execute(update(LoginAttempt).values(created_at=datetime.now(UTC) - timedelta(minutes=16)))
+    assert log_in(client, "correct-horse").status_code == 200
+
+
+def test_a_successful_login_resets_the_count(client, db, register):
+    register()
+    for _ in range(4):
+        log_in(client)
+    assert log_in(client, "correct-horse").status_code == 200
+    assert db.scalars(select(LoginAttempt)).all() == []
+
+
+def test_closed_registration_still_allows_login(client, db, register, monkeypatch):
+    register()
+    monkeypatch.setattr(get_settings(), "allow_registration", False)
+    response = client.post(
+        "/auth/register",
+        json={"full_name": "Ravi", "email": "ravi@example.com", "password": "correct-horse"},
+    )
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "registration_closed"
+    assert len(db.scalars(select(User)).all()) == 1
+    assert log_in(client, "correct-horse").status_code == 200
