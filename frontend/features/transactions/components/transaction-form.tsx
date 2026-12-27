@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { UseMutationResult } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -21,6 +22,8 @@ import {
   type TransactionFormValues,
 } from '@/features/transactions/schemas';
 import { useFormApiErrors } from '@/hooks/use-form-api-errors';
+import type { TransactionInput } from '@/services/transaction-service';
+import type { Transaction } from '@/types/finance';
 
 const TYPES = [
   { value: 'EXPENSE' as const, label: 'Expense' },
@@ -35,9 +38,35 @@ type TransactionFormProps = {
 };
 
 export function TransactionForm({ id, defaultValues, onSaved }: TransactionFormProps) {
+  const save = useSaveTransaction(id);
+  return (
+    <EntryForm
+      defaultValues={defaultValues}
+      save={save}
+      submitLabel={id ? 'Save changes' : undefined}
+      // An archived account stays selectable only for an entry that already uses it.
+      currentAccountId={id ? defaultValues.account_id : undefined}
+      onSaved={onSaved}
+    />
+  );
+}
+
+type EntryFormProps = {
+  defaultValues: TransactionFormValues;
+  save: UseMutationResult<Transaction, Error, TransactionInput>;
+  onSaved: () => void;
+  /** "Add income" or "Add expense" if left out. */
+  submitLabel?: string;
+  currentAccountId?: string;
+  /** Hides the choice between income and expense. */
+  expenseOnly?: boolean;
+};
+
+/** The fields of a transaction, whichever way it is saved. */
+export function EntryForm(props: EntryFormProps) {
+  const { defaultValues, save, onSaved, submitLabel, currentAccountId, expenseOnly } = props;
   const accounts = useAccounts();
   const categories = useCategories();
-  const save = useSaveTransaction(id);
   const form = useForm({ resolver: zodResolver(transactionSchema), defaultValues });
   const formError = useFormApiErrors(form, save.error);
   const [type, categoryId] = useWatch({ control: form.control, name: ['type', 'category_id'] });
@@ -54,8 +83,7 @@ export function TransactionForm({ id, defaultValues, onSaved }: TransactionFormP
     );
   }
 
-  // An archived account stays selectable only for an entry that already uses it.
-  const usable = accountOptions(accounts.data, id ? defaultValues.account_id : undefined);
+  const usable = accountOptions(accounts.data, currentAccountId);
   if (usable.length === 0) {
     return (
       <EmptyState
@@ -75,17 +103,19 @@ export function TransactionForm({ id, defaultValues, onSaved }: TransactionFormP
   return (
     <>
       <FormError message={formError} />
-      <SegmentedControl
-        label="Type"
-        options={TYPES}
-        value={type}
-        onChange={(next) => {
-          if (next === type) return;
-          form.setValue('type', next);
-          form.setValue('category_id', '');
-          form.setValue('subcategory_id', '');
-        }}
-      />
+      {!expenseOnly && (
+        <SegmentedControl
+          label="Type"
+          options={TYPES}
+          value={type}
+          onChange={(next) => {
+            if (next === type) return;
+            form.setValue('type', next);
+            form.setValue('category_id', '');
+            form.setValue('subcategory_id', '');
+          }}
+        />
+      )}
       <FormField
         control={form.control}
         name="amount"
@@ -121,7 +151,7 @@ export function TransactionForm({ id, defaultValues, onSaved }: TransactionFormP
       )}
       <FormField control={form.control} name="description" label="Description (optional)" />
       <Button
-        label={id ? 'Save changes' : type === 'INCOME' ? 'Add income' : 'Add expense'}
+        label={submitLabel ?? (type === 'INCOME' ? 'Add income' : 'Add expense')}
         onPress={() => submit()}
         loading={save.isPending}
       />

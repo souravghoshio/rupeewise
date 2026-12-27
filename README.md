@@ -4,7 +4,7 @@ Know your money. Own your choices.
 
 A personal finance tracker: an Expo (React Native) app in `frontend/` and a FastAPI + PostgreSQL API in `backend/`.
 
-**Status:** Phases 1 to 3 are built: register/login, accounts, income and expenses, categories, transfers, a searchable transaction history, the Home dashboard, and Analytics. The bill scanner arrives in Phase 4. See [docs/SPEC.md](docs/SPEC.md) for the plan.
+**Status:** Phases 1 to 4 are built: register/login, accounts, income and expenses, categories, transfers, a searchable transaction history, the Home dashboard, Analytics, and the bill scanner. See [docs/SPEC.md](docs/SPEC.md) for the plan.
 
 ## What you need
 
@@ -58,6 +58,8 @@ If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:80
 | `JWT_SECRET_KEY` | Yes | Signs logins, 32+ characters. Generate: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `MIGRATION_DATABASE_URL` | No | Neon's direct string (no `-pooler`), used only by Alembic |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Login lifetime, default 10080 (7 days) |
+| `GEMINI_API_KEY` | For the bill scanner | See [Bill scanner](#bill-scanner). Without it the rest of the app works |
+| `GEMINI_MODEL` | No | The model that reads bills, default `gemini-3.8-flash` |
 | `CORS_ORIGINS` | No | Allowed browser origins, default `http://localhost:8081` |
 | `ENVIRONMENT` | No | `production` hides the API docs |
 | `TEST_DATABASE_URL` | For tests | A separate throwaway database with "test" in its name |
@@ -67,6 +69,18 @@ If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:80
 | Variable | Meaning |
 | --- | --- |
 | `EXPO_PUBLIC_API_URL` | API address. Worked out automatically in development; required for release builds, where it should be `https://` |
+
+## Bill scanner
+
+Scan bill on the Home tab sends a photo to Google's Gemini API, fills in the details, and saves an expense only after you have checked them.
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). Leave billing off: the scanner then costs nothing, and stops for a while if you reach Google's free limits. AI Studio shows those limits.
+2. Put it in `backend/.env` as `GEMINI_API_KEY=...`. Never put it in `frontend/`, git or a chat.
+3. Restart the backend.
+
+On the free plan [Google may use what you send](https://ai.google.dev/gemini-api/terms) to improve its products, and people may review it, so do not scan bills with medical, bank or identity details. The app sends the photo without its location data, plus the names of your expense categories. RupeeWise stores the details it read but not the photo.
+
+If Google withdraws the model, choose another free one from its [pricing page](https://ai.google.dev/gemini-api/docs/pricing) and set `GEMINI_MODEL`. To use another provider, write a class like `GeminiBillReader`, return it from `get_bill_reader` in `backend/app/api/deps.py`, and correct the privacy text in `frontend/app/receipts/scan.tsx`.
 
 ## Database migrations
 
@@ -104,6 +118,7 @@ docker run -d --rm --name rupeewise-test -e POSTGRES_PASSWORD=test -e POSTGRES_D
 - **Money:** `NUMERIC(14,2)`, always positive; the transaction type decides the sign. Balances are derived, never stored.
 - **Rules:** an account with history is archived rather than deleted, archived accounts take no new entries, a category in use cannot be deleted, and dates cannot be in the future.
 - **Analytics:** `/analytics/*` works every figure out from the transactions table for a given date range. Transfers are never counted, subcategories count under their parent, and the total balance includes archived accounts. A range that starts on the 1st is compared with the same days of the month before; any other range with the same number of days just before it. Weeks start on Monday.
+- **Receipts:** `POST /receipts/upload` reads a photo (base64 JPEG, PNG or WebP) and answers with `status` `NEEDS_REVIEW` or `FAILED`; `POST /receipts/{id}/confirm` turns it into an expense, once. The same photo is never read twice while it waits for review. Deleting the expense also forgets its receipt.
 - **Amounts in the API** are text, such as `"1500.50"`, so no client rounds them.
 - **Errors:** always `{"error": {"code", "message", "fields"}}`.
 - **Frontend:** screens in `app/`, feature code in `features/`, all network calls in `services/`, colours only in `constants/theme.ts`.

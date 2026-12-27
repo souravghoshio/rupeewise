@@ -1,10 +1,13 @@
 import uuid
 from collections.abc import Sequence
+from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import Row, Select, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.models import Account, Category, Transaction
+from app.models.enums import TransactionType
 from app.schemas.transaction import TransactionFilters, TransactionSort
 
 _Parent = aliased(Category)
@@ -47,6 +50,19 @@ class TransactionRepository:
     def get_details(self, user_id: uuid.UUID, transaction_id: uuid.UUID) -> Row | None:
         return self.db.execute(
             self._details(user_id).where(Transaction.id == transaction_id)
+        ).one_or_none()
+
+    def find_expense(
+        self, user_id: uuid.UUID, amount: Decimal, occurred_on: date | None
+    ) -> Row | None:
+        return self.db.execute(
+            self._details(user_id)
+            .where(
+                Transaction.type == TransactionType.EXPENSE,
+                Transaction.amount == amount,
+                Transaction.occurred_on == occurred_on,
+            )
+            .limit(1)
         ).one_or_none()
 
     def search(self, user_id: uuid.UUID, filters: TransactionFilters) -> tuple[Sequence[Row], int]:

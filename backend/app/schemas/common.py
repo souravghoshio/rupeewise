@@ -41,9 +41,13 @@ Money = Annotated[Decimal, BeforeValidator(_refuse_float), Field(max_digits=14, 
 PositiveMoney = Annotated[Money, Field(gt=0)]
 
 
+def latest_today() -> date:
+    """The server does not know the user's time zone, so it uses the earliest one on Earth."""
+    return datetime.now(timezone(timedelta(hours=14))).date()
+
+
 def _not_in_future(value: date) -> date:
-    # The server does not know the user's time zone, so it uses the earliest one on Earth.
-    if value > datetime.now(timezone(timedelta(hours=14))).date():
+    if value > latest_today():
         raise ValueError("Date cannot be in the future")
     return value
 

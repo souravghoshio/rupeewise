@@ -15,14 +15,17 @@ from app.schemas.common import (
 )
 
 
-class TransactionCreate(BaseModel):
-    type: TransactionType
+class EntryFields(BaseModel):
     amount: PositiveMoney
     account_id: uuid.UUID
     category_id: uuid.UUID
     occurred_on: PastOrPresentDate
     description: optional_text(500) = None
     merchant: optional_text(120) = None
+
+
+class TransactionCreate(EntryFields):
+    type: TransactionType
 
 
 class TransactionUpdate(PatchModel):

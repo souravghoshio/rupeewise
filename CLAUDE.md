@@ -1,6 +1,6 @@
 # RupeeWise
 
-Read README.md for setup and docs/SPEC.md for requirements. Phases 1 to 3 are done; Phase 4 is next.
+Read README.md for setup and docs/SPEC.md for requirements. Phases 1 to 4 are done; Phase 5 is next.
 
 ## Working rules
 
@@ -17,6 +17,7 @@ Read README.md for setup and docs/SPEC.md for requirements. Phases 1 to 3 are do
 - Money is `Decimal` / `NUMERIC(14,2)`, never float. Amounts are positive; the type gives the sign.
 - Balance = opening balance + income - expenses + transfers in - transfers out. Never store it.
 - Raise `AppError` subclasses so every error keeps the same shape.
+- Only `get_bill_reader` in `api/deps.py` knows the AI provider. Tests replace it and never contact Google.
 - A model change needs an Alembic migration; `test_models_and_migrations_match` checks this.
 - Run `python -m pytest` and `ruff check .` in `backend/`.
 

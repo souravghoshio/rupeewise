@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     migration_database_url: SecretStr | None = None
     jwt_secret_key: SecretStr = Field(min_length=32)
     access_token_expire_minutes: int = Field(default=60 * 24 * 7, gt=0)
+    # Without a key the bill scanner is off and everything else works.
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.8-flash"
     cors_origins: str = "http://localhost:8081"
     environment: Literal["development", "production"] = "development"
 
