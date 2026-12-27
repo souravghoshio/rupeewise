@@ -144,3 +144,32 @@ def test_each_token_only_reveals_its_own_user(client, register):
     for account in (asha, ravi):
         me = client.get("/auth/me", headers=bearer(account["access_token"]))
         assert me.json()["id"] == account["user"]["id"]
+
+
+def test_changing_the_name_affects_only_the_current_user(asha, ravi):
+    before = asha.get("/auth/me").json()
+    response = asha.patch("/auth/me", full_name="  Asha Rao  ")
+    assert response.status_code == 200
+    assert response.json() == before | {"full_name": "Asha Rao"}
+    assert asha.get("/auth/me").json() == response.json()
+    assert ravi.get("/auth/me").json()["full_name"] == "Asha"  # Every test user starts as Asha.
+
+
+def test_changing_the_name_leaves_other_profile_fields_alone(asha):
+    before = asha.get("/auth/me").json()
+    response = asha.patch(
+        "/auth/me", full_name="Asha Rao", email="new@example.com", id=str(uuid.uuid4())
+    )
+    assert response.json() == before | {"full_name": "Asha Rao"}
+
+
+@pytest.mark.parametrize("name", ["", "   ", "a\x00b", "a" * 101, None])
+def test_an_invalid_new_name_is_rejected(asha, name):
+    response = asha.patch("/auth/me", full_name=name)
+    assert response.status_code == 422
+    assert [f["field"] for f in response.json()["error"]["fields"]] == ["full_name"]
+    assert asha.get("/auth/me").json()["full_name"] == "Asha"
+
+
+def test_changing_the_name_needs_a_login(client):
+    assert client.patch("/auth/me", json={"full_name": "Asha Rao"}).status_code == 401
