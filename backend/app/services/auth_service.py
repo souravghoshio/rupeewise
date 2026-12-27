@@ -8,7 +8,7 @@ from app.core.security import hash_password, verify_password
 from app.models import User
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.user_repository import UserRepository
-from app.schemas.auth import LoginRequest, RegisterRequest
+from app.schemas.auth import LoginRequest, ProfileUpdate, RegisterRequest
 from app.services.default_categories import build_default_categories
 
 
@@ -46,6 +46,11 @@ class AuthService:
         password_ok = verify_password(data.password, user.password_hash if user else None)
         if user is None or not password_ok or not user.is_active:
             raise UnauthorizedError("invalid_credentials", "Email or password is incorrect.")
+        return user
+
+    def update_profile(self, user: User, data: ProfileUpdate) -> User:
+        user.full_name = data.full_name
+        self.db.commit()
         return user
 
     @staticmethod

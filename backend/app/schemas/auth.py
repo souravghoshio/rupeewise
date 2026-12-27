@@ -2,19 +2,15 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+
+from app.schemas.common import required_text
 
 LowercaseEmail = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
 class RegisterRequest(BaseModel):
-    full_name: Annotated[
-        # PostgreSQL text cannot hold NUL characters.
-        str,
-        StringConstraints(
-            strip_whitespace=True, min_length=1, max_length=100, pattern=r"^[^\x00]*$"
-        ),
-    ]
+    full_name: required_text(100)
     email: LowercaseEmail
     password: str = Field(min_length=8, max_length=128)
 
@@ -22,6 +18,10 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: LowercaseEmail
     password: str = Field(min_length=1, max_length=128)
+
+
+class ProfileUpdate(BaseModel):
+    full_name: required_text(100)
 
 
 class UserResponse(BaseModel):

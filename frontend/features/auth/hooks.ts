@@ -26,6 +26,13 @@ export function useCurrentUser() {
   return useQuery({ queryKey: currentUserKey, queryFn: authService.me });
 }
 
+export function useUpdateProfile() {
+  return useMutation({
+    mutationFn: authService.updateMe,
+    onSuccess: (user) => queryClient.setQueryData(currentUserKey, user),
+  });
+}
+
 export function useSignOut() {
   return async () => {
     await useSessionStore.getState().end();

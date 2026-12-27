@@ -28,6 +28,13 @@ export default function ProfileScreen() {
           </>
         )}
       </Card>
+      {user && (
+        <Button
+          label="Change name"
+          variant="secondary"
+          onPress={() => router.push('/profile/edit')}
+        />
+      )}
       <Button
         label="Manage categories"
         variant="secondary"

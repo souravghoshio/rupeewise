@@ -3,7 +3,13 @@ from fastapi import APIRouter, status
 from app.api.deps import CurrentUser, DbSession
 from app.core.security import create_access_token
 from app.models import User
-from app.schemas.auth import AuthResponse, LoginRequest, RegisterRequest, UserResponse
+from app.schemas.auth import (
+    AuthResponse,
+    LoginRequest,
+    ProfileUpdate,
+    RegisterRequest,
+    UserResponse,
+)
 from app.services.auth_service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -29,3 +35,8 @@ def login(data: LoginRequest, db: DbSession) -> AuthResponse:
 @router.get("/me")
 def me(user: CurrentUser) -> UserResponse:
     return UserResponse.model_validate(user)
+
+
+@router.patch("/me")
+def update_me(data: ProfileUpdate, db: DbSession, user: CurrentUser) -> UserResponse:
+    return UserResponse.model_validate(AuthService(db).update_profile(user, data))
