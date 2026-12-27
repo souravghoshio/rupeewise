@@ -1,6 +1,6 @@
 # RupeeWise requirements
 
-Condensed from the original brief. Phases 1 to 3 are complete and described in README.md.
+Condensed from the original brief. Phases 1 to 4 are complete and described in README.md.
 
 INR only at first. No bank integration. Never ask for or store bank logins, card PINs or OTPs.
 

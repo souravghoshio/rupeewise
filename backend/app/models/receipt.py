@@ -19,7 +19,7 @@ from app.models.enums import ReceiptStatus, enum_column
 
 
 class Receipt(IdAndTimestamps, Base):
-    """Schema only for now; the bill scanner that fills it arrives in Phase 4."""
+    """What was read from one photo of a bill. It becomes an expense only when confirmed."""
 
     __tablename__ = "receipts"
     __table_args__ = (
@@ -41,6 +41,7 @@ class Receipt(IdAndTimestamps, Base):
     status: Mapped[ReceiptStatus] = mapped_column(
         enum_column(ReceiptStatus, "receipt_status"), default=ReceiptStatus.UPLOADED
     )
+    # Where the photo is kept. Photos are not kept for now, so this is empty.
     storage_key: Mapped[str] = mapped_column(String(500))
     image_sha256: Mapped[str] = mapped_column(String(64))
     merchant: Mapped[str | None] = mapped_column(String(120))

@@ -27,6 +27,14 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "RupeeWise uses the camera to photograph bills you want to add.",
+          "photosPermission": "RupeeWise opens your photos so you can choose a bill to add.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

@@ -4,11 +4,14 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import UnauthorizedError
 from app.core.security import read_access_token
 from app.db.session import get_db
 from app.models import User
 from app.repositories.user_repository import UserRepository
+from app.services.bill_reader import BillReader
+from app.services.gemini_bill_reader import GeminiBillReader
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -26,4 +29,12 @@ def get_current_user(
     return user
 
 
+def get_bill_reader() -> BillReader | None:
+    """The one place that picks the provider. None means the scanner is not set up."""
+    settings = get_settings()
+    api_key = settings.gemini_api_key.get_secret_value().strip()
+    return GeminiBillReader(api_key, settings.gemini_models) if api_key else None
+
+
+BillReaderDep = Annotated[BillReader | None, Depends(get_bill_reader)]
 CurrentUser = Annotated[User, Depends(get_current_user)]

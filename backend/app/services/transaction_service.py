@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import InvalidFieldError, NotFoundError
 from app.models import Transaction
+from app.repositories.receipt_repository import ReceiptRepository
 from app.repositories.transaction_repository import TransactionRepository
 from app.schemas.transaction import TransactionCreate, TransactionFilters, TransactionUpdate
 from app.services.account_service import AccountService
@@ -30,12 +31,17 @@ class TransactionService:
         return row
 
     def create(self, data: TransactionCreate) -> Row:
+        transaction = self.add(data)
+        self.db.commit()
+        return self.get(transaction.id)
+
+    def add(self, data: TransactionCreate) -> Transaction:
+        """Check and add an entry. The caller commits, so it can save more along with it."""
         self.accounts.get_open_account(data.account_id, "account_id")
         self._check_category(data.category_id, data.type)
         transaction = Transaction(user_id=self.user_id, **data.model_dump())
         self.transactions.add(transaction)
-        self.db.commit()
-        return self.get(transaction.id)
+        return transaction
 
     def update(self, transaction_id: uuid.UUID, data: TransactionUpdate) -> Row:
         transaction = self._get_model(transaction_id)
@@ -53,7 +59,10 @@ class TransactionService:
         return self.get(transaction_id)
 
     def delete(self, transaction_id: uuid.UUID) -> None:
-        self.transactions.delete(self._get_model(transaction_id))
+        transaction = self._get_model(transaction_id)
+        # Its bill, if it was scanned, goes too, so the same photo can be added again.
+        ReceiptRepository(self.db).delete_for_transaction(self.user_id, transaction_id)
+        self.transactions.delete(transaction)
         self.db.commit()
 
     def _get_model(self, transaction_id: uuid.UUID) -> Transaction:
