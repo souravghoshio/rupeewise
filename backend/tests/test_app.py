@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
@@ -5,6 +7,7 @@ from sqlalchemy.exc import OperationalError
 from alembic import command
 from app.core.config import Settings
 from app.db.session import get_db
+from app.lambda_handler import handler
 from app.main import app
 
 
@@ -57,3 +60,18 @@ def test_neon_urls_get_the_psycopg_driver(scheme):
     )
     assert settings.sqlalchemy_url == "postgresql+psycopg://u:p@host-pooler/db?sslmode=require"
     assert settings.sqlalchemy_migration_url == "postgresql+psycopg://u:p@host/db"
+
+
+def test_lambda_handler_serves_a_function_url_request():
+    http = {"method": "GET", "path": "/nope", "protocol": "HTTP/1.1", "sourceIp": "203.0.113.5"}
+    event = {
+        "version": "2.0",
+        "rawPath": "/nope",
+        "rawQueryString": "",
+        "headers": {"host": "example.lambda-url.ap-southeast-1.on.aws"},
+        "requestContext": {"http": http},
+        "isBase64Encoded": False,
+    }
+    response = handler(event, None)
+    assert response["statusCode"] == 404
+    assert json.loads(response["body"])["error"]["code"] == "http_error"

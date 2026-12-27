@@ -48,6 +48,10 @@ Scan the QR code with your phone, on the same Wi-Fi as your computer. Press `w` 
 
 If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:8000/health` in the phone's browser. If that fails too, your firewall is probably blocking port 8000. The app cannot find the API by itself in Expo's `--tunnel` mode; set `EXPO_PUBLIC_API_URL` for that.
 
+## 3. Use it away from home
+
+To run the backend on AWS Lambda and install the app on your phone, follow [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Environment variables
 
 `backend/.env` (never commit it):
@@ -61,6 +65,7 @@ If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:80
 | `GEMINI_API_KEY` | For the bill scanner | See [Bill scanner](#bill-scanner). Without it the rest of the app works |
 | `GEMINI_MODEL` | No | The model that reads bills, default `gemini-3.1-flash-lite` |
 | `GEMINI_FALLBACK_MODELS` | No | Models to ask when that one is overloaded, separated by commas. Three free ones by default |
+| `ALLOW_REGISTRATION` | No | `false` closes new sign-ups, default `true` |
 | `CORS_ORIGINS` | No | Allowed browser origins, default `http://localhost:8081` |
 | `ENVIRONMENT` | No | `production` hides the API docs |
 | `TEST_DATABASE_URL` | For tests | A separate throwaway database with "test" in its name |
@@ -117,11 +122,12 @@ docker run -d --rm --name rupeewise-test -e POSTGRES_PASSWORD=test -e POSTGRES_D
 ## How it fits together
 
 - **Backend:** `api` (HTTP) → `services` (rules) → `repositories` (queries) → `models` (tables).
-- **Isolation:** every table carries `user_id`, and composite foreign keys make PostgreSQL itself reject a transaction that points at another user's account or category.
+- **Isolation:** every table of user data carries `user_id`, and composite foreign keys make PostgreSQL itself reject a transaction that points at another user's account or category.
 - **Money:** `NUMERIC(14,2)`, always positive; the transaction type decides the sign. Balances are derived, never stored.
 - **Rules:** an account with history is archived rather than deleted, archived accounts take no new entries, a category in use cannot be deleted, and dates cannot be in the future.
 - **Analytics:** `/analytics/*` works every figure out from the transactions table for a given date range. Transfers are never counted, subcategories count under their parent, and the total balance includes archived accounts. A range that starts on the 1st is compared with the same days of the month before; any other range with the same number of days just before it. Weeks start on Monday.
 - **Receipts:** `POST /receipts/upload` reads a photo (base64 JPEG, PNG or WebP) and answers with `status` `NEEDS_REVIEW` or `FAILED`; `POST /receipts/{id}/confirm` turns it into an expense, once. The same photo is never read twice while it waits for review. Deleting the expense also forgets its receipt.
 - **Amounts in the API** are text, such as `"1500.50"`, so no client rounds them.
+- **Login limit:** 5 failed logins for one email from one address in 15 minutes, 30 from all addresses. They are counted in `login_attempts`, because Lambda keeps nothing between runs.
 - **Errors:** always `{"error": {"code", "message", "fields"}}`.
 - **Frontend:** screens in `app/`, feature code in `features/`, all network calls in `services/`, colours only in `constants/theme.ts`.

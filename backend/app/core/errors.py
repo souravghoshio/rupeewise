@@ -36,6 +36,16 @@ class UnauthorizedError(AppError):
         super().__init__(401, code, message)
 
 
+class ForbiddenError(AppError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(403, code, message)
+
+
+class TooManyRequestsError(AppError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(429, code, message)
+
+
 class NotFoundError(AppError):
     """Also used for rows that belong to someone else, so their existence is not revealed."""
 

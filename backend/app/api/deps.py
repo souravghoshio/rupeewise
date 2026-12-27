@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -36,5 +36,11 @@ def get_bill_reader() -> BillReader | None:
     return GeminiBillReader(api_key, settings.gemini_models) if api_key else None
 
 
+def get_client_ip(request: Request) -> str:
+    """The address that connected. X-Forwarded-For is ignored because callers can fake it."""
+    return request.client.host if request.client else "unknown"
+
+
 BillReaderDep = Annotated[BillReader | None, Depends(get_bill_reader)]
+ClientIp = Annotated[str, Depends(get_client_ip)]
 CurrentUser = Annotated[User, Depends(get_current_user)]

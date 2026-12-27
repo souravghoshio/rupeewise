@@ -24,6 +24,7 @@ os.environ["MIGRATION_DATABASE_URL"] = ""
 os.environ["JWT_SECRET_KEY"] = secrets.token_urlsafe(48)
 # So no test can send anything to Google, whatever backend/.env holds.
 os.environ["GEMINI_API_KEY"] = ""
+os.environ["ALLOW_REGISTRATION"] = "true"
 os.environ["ENVIRONMENT"] = "development"
 os.environ["CORS_ORIGINS"] = "http://localhost:8081"
 

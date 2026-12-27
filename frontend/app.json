@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.rupeewise.app",
       "adaptiveIcon": {
         "backgroundColor": "#DDF3E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
