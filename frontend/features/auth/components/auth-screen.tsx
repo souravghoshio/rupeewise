@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { FormError } from '@/components/ui/form-error';
 
 type AuthScreenProps = {
   title: string;
@@ -12,10 +14,7 @@ type AuthScreenProps = {
 export function AuthScreen({ title, error, children, footer }: AuthScreenProps) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background"
-    >
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -34,11 +33,7 @@ export function AuthScreen({ title, error, children, footer }: AuthScreenProps) 
             <Text accessibilityRole="header" className="text-xl font-semibold text-ink">
               {title}
             </Text>
-            {error && (
-              <View accessibilityRole="alert" className="rounded-field border border-danger p-4">
-                <Text className="text-sm text-danger">{error}</Text>
-              </View>
-            )}
+            <FormError message={error} />
             {children}
           </View>
           {footer}

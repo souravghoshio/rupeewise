@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, health
+from app.api.routes import accounts, auth, categories, health, transactions, transfers
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 
@@ -11,7 +11,7 @@ def create_app() -> FastAPI:
     show_docs = settings.environment != "production"
     app = FastAPI(
         title="RupeeWise API",
-        version="0.1.0",
+        version="0.2.0",
         docs_url="/docs" if show_docs else None,
         redoc_url=None,
         openapi_url="/openapi.json" if show_docs else None,
@@ -23,8 +23,8 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     register_error_handlers(app)
-    app.include_router(health.router)
-    app.include_router(auth.router)
+    for module in (health, auth, accounts, categories, transactions, transfers):
+        app.include_router(module.router)
     return app
 
 

@@ -76,3 +76,76 @@ def register(client: TestClient) -> Callable[..., dict]:
         return response.json()
 
     return _register
+
+
+class ApiUser:
+    """Calls the API as one signed-up user, with shortcuts for the data most tests need."""
+
+    def __init__(self, client: TestClient, token: str) -> None:
+        self.client = client
+        self.headers = {"Authorization": f"Bearer {token}"}
+
+    def request(self, method: str, path: str, **kwargs):
+        return self.client.request(method, path, headers=self.headers, **kwargs)
+
+    def get(self, path: str, **params):
+        return self.request("GET", path, params=params)
+
+    def post(self, path: str, **data):
+        return self.request("POST", path, json=data)
+
+    def patch(self, path: str, **data):
+        return self.request("PATCH", path, json=data)
+
+    def delete(self, path: str):
+        return self.request("DELETE", path)
+
+    def _create(self, path: str, data: dict) -> dict:
+        response = self.post(path, **data)
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    def account(self, **overrides) -> dict:
+        return self._create("/accounts", {"name": "Wallet", "type": "CASH"} | overrides)
+
+    def category_id(self, name: str, type_: str = "EXPENSE") -> str:
+        return next(
+            c["id"] for c in self.get("/categories", type=type_).json() if c["name"] == name
+        )
+
+    def entry_data(self, account: dict, amount: str, category: str = "Groceries", **overrides):
+        type_ = overrides.get("type", "EXPENSE")
+        return {
+            "type": type_,
+            "amount": amount,
+            "account_id": account["id"],
+            "category_id": self.category_id(category, type_),
+            "occurred_on": "2026-01-15",
+        } | overrides
+
+    def entry(self, account: dict, amount: str, category: str = "Groceries", **overrides) -> dict:
+        return self._create(
+            "/transactions", self.entry_data(account, amount, category, **overrides)
+        )
+
+    def transfer(self, source: dict, target: dict, amount: str, **overrides) -> dict:
+        data = {
+            "from_account_id": source["id"],
+            "to_account_id": target["id"],
+            "amount": amount,
+            "occurred_on": "2026-01-15",
+        }
+        return self._create("/transfers", data | overrides)
+
+    def balance(self, account: dict) -> str:
+        return self.get(f"/accounts/{account['id']}").json()["balance"]
+
+
+@pytest.fixture
+def asha(client: TestClient, register: Callable[..., dict]) -> ApiUser:
+    return ApiUser(client, register()["access_token"])
+
+
+@pytest.fixture
+def ravi(client: TestClient, register: Callable[..., dict]) -> ApiUser:
+    return ApiUser(client, register(email="ravi@example.com")["access_token"])

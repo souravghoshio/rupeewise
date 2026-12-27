@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 
 import { ApiError } from '@/services/api-client';
+import type { Page } from '@/types/finance';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -12,3 +13,20 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+/**
+ * One saved change can move balances, lists and names at the same time, so everything about
+ * money is refreshed together. Only what is on screen is fetched again straight away.
+ */
+export function refreshFinanceData() {
+  for (const key of ['accounts', 'categories', 'transactions', 'transfers']) {
+    void queryClient.invalidateQueries({ queryKey: [key] });
+  }
+}
+
+/** Page settings shared by every endless list. */
+export const nextPage = {
+  initialPageParam: 1,
+  getNextPageParam: (last: Page<unknown>) =>
+    last.page * last.page_size < last.total ? last.page + 1 : undefined,
+};

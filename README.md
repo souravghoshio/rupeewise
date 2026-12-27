@@ -4,7 +4,7 @@ Know your money. Own your choices.
 
 A personal finance tracker: an Expo (React Native) app in `frontend/` and a FastAPI + PostgreSQL API in `backend/`.
 
-**Status:** Phase 1 is built: the project foundation, all database tables, and register/login. The Transactions, Accounts, Analytics and Home sections say which phase they arrive in. See [docs/SPEC.md](docs/SPEC.md) for the plan.
+**Status:** Phases 1 and 2 are built: register/login, accounts, income and expenses, categories, transfers, and a searchable transaction history. Home and Analytics arrive in Phase 3. See [docs/SPEC.md](docs/SPEC.md) for the plan.
 
 ## What you need
 
@@ -88,10 +88,21 @@ cd backend && python -m pytest && ruff check .
 cd frontend && npm run typecheck
 ```
 
+If ROS is installed, its packages break pytest through `PYTHONPATH`. Run `PYTHONPATH= python -m pytest` instead.
+
+No second Neon database? Docker works too:
+
+```bash
+docker run -d --rm --name rupeewise-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=rupeewise_test -p 127.0.0.1:5433:5432 postgres:17
+# TEST_DATABASE_URL=postgresql://postgres:test@127.0.0.1:5433/rupeewise_test
+```
+
 ## How it fits together
 
 - **Backend:** `api` (HTTP) → `services` (rules) → `repositories` (queries) → `models` (tables).
 - **Isolation:** every table carries `user_id`, and composite foreign keys make PostgreSQL itself reject a transaction that points at another user's account or category.
 - **Money:** `NUMERIC(14,2)`, always positive; the transaction type decides the sign. Balances are derived, never stored.
+- **Rules:** an account with history is archived rather than deleted, archived accounts take no new entries, a category in use cannot be deleted, and dates cannot be in the future.
+- **Amounts in the API** are text, such as `"1500.50"`, so no client rounds them.
 - **Errors:** always `{"error": {"code", "message", "fields"}}`.
 - **Frontend:** screens in `app/`, feature code in `features/`, all network calls in `services/`, colours only in `constants/theme.ts`.
