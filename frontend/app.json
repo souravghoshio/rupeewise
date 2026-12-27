@@ -12,7 +12,7 @@
     "android": {
       "package": "com.rupeewise.app",
       "adaptiveIcon": {
-        "backgroundColor": "#DDF3E8",
+        "backgroundColor": "#123B35",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
