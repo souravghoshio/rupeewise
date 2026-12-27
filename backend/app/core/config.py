@@ -22,7 +22,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=60 * 24 * 7, gt=0)
     # Without a key the bill scanner is off and everything else works.
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.1-flash-lite"
+    gemini_fallback_models: str = "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.8-flash"
     cors_origins: str = "http://localhost:8081"
     environment: Literal["development", "production"] = "development"
 
@@ -43,6 +44,12 @@ class Settings(BaseSettings):
         if direct and direct.get_secret_value():
             return use_psycopg_driver(direct.get_secret_value())
         return self.sqlalchemy_url
+
+    @property
+    def gemini_models(self) -> list[str]:
+        """In the order to try them, each once."""
+        names = [self.gemini_model, *self.gemini_fallback_models.split(",")]
+        return list(dict.fromkeys(name.strip() for name in names if name.strip()))
 
     @property
     def cors_origin_list(self) -> list[str]:

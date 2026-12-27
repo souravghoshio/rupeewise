@@ -8,6 +8,7 @@ from decimal import Decimal
 import httpx
 import pytest
 
+from app.core.config import Settings
 from app.services.bill_reader import BillItem, BillReaderError
 from app.services.gemini_bill_reader import GeminiBillReader
 
@@ -26,11 +27,19 @@ def interaction(text: str, status: str = "completed") -> dict:
     }
 
 
-def read(handler):
+@pytest.fixture(autouse=True)
+def pauses(monkeypatch) -> list[float]:
+    """Records the pauses instead of waiting."""
+    taken = []
+    monkeypatch.setattr("app.services.gemini_bill_reader.time.sleep", taken.append)
+    return taken
+
+
+def read(handler, models=("some-model",)):
     if not callable(handler):
         response = handler
         handler = lambda _: response  # noqa: E731
-    reader = GeminiBillReader("secret-key", "some-model", httpx.MockTransport(handler))
+    reader = GeminiBillReader("secret-key", models, httpx.MockTransport(handler))
     return reader.read(b"photo", "image/jpeg", ["Restaurants"])
 
 
@@ -105,3 +114,58 @@ def test_no_connection_is_explained():
 
     with pytest.raises(BillReaderError, match="busy or not reachable"):
         read(handler)
+
+
+def read_with(answers: dict[str, list[int]]) -> tuple[list[str], str]:
+    """Give each model its status codes in turn. Returns who was asked, and the outcome."""
+    asked = []
+
+    def handler(request):
+        model = json.loads(request.content)["model"]
+        asked.append(model)
+        status = answers[model].pop(0)
+        return httpx.Response(status, json=interaction(ANSWER) if status == 200 else {})
+
+    try:
+        return asked, read(handler, list(answers)).merchant
+    except BillReaderError as exc:
+        return asked, str(exc)
+
+
+def test_an_overloaded_model_is_replaced_by_the_next(pauses):
+    assert read_with({"a": [503], "b": [429], "c": [404], "d": [200]}) == (list("abcd"), "Cafe")
+    assert pauses == []
+
+
+def test_busy_models_get_a_second_chance_but_used_up_ones_do_not(pauses):
+    assert read_with({"a": [503, 503], "b": [429], "c": [500, 200]}) == (list("abcac"), "Cafe")
+    assert len(pauses) == 1
+
+
+def test_when_every_model_fails_the_reason_is_the_one_that_helps():
+    asked, message = read_with({"a": [503, 503], "b": [429]})
+    assert (asked, "busy" in message) == (list("aba"), True)
+    asked, message = read_with({"a": [429], "b": [429]})
+    assert (asked, "wait a minute" in message) == (list("ab"), True)
+
+
+def test_a_refused_key_or_photo_is_not_sent_to_other_models():
+    for status in (400, 401, 403):
+        assert read_with({"a": [status], "b": [200]})[0] == ["a"]
+
+
+def test_trying_stops_when_time_is_up(monkeypatch):
+    clock = iter([0, 0, 29, 59.5])
+    monkeypatch.setattr("app.services.gemini_bill_reader.time.monotonic", lambda: next(clock))
+    asked, message = read_with({"a": [503], "b": [503], "c": [200]})
+    assert (asked, "busy" in message) == (list("ab"), True)
+
+
+def test_models_are_tried_in_order_and_once():
+    settings = Settings(
+        database_url="postgresql://localhost/x",
+        jwt_secret_key="x" * 40,
+        gemini_model="b",
+        gemini_fallback_models="a, b,,c",
+    )
+    assert settings.gemini_models == ["b", "a", "c"]

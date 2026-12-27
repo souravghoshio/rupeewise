@@ -33,7 +33,7 @@ def get_bill_reader() -> BillReader | None:
     """The one place that picks the provider. None means the scanner is not set up."""
     settings = get_settings()
     api_key = settings.gemini_api_key.get_secret_value().strip()
-    return GeminiBillReader(api_key, settings.gemini_model) if api_key else None
+    return GeminiBillReader(api_key, settings.gemini_models) if api_key else None
 
 
 BillReaderDep = Annotated[BillReader | None, Depends(get_bill_reader)]

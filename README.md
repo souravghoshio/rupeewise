@@ -59,7 +59,8 @@ If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:80
 | `MIGRATION_DATABASE_URL` | No | Neon's direct string (no `-pooler`), used only by Alembic |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Login lifetime, default 10080 (7 days) |
 | `GEMINI_API_KEY` | For the bill scanner | See [Bill scanner](#bill-scanner). Without it the rest of the app works |
-| `GEMINI_MODEL` | No | The model that reads bills, default `gemini-3.8-flash` |
+| `GEMINI_MODEL` | No | The model that reads bills, default `gemini-3.1-flash-lite` |
+| `GEMINI_FALLBACK_MODELS` | No | Models to ask when that one is overloaded, separated by commas. Three free ones by default |
 | `CORS_ORIGINS` | No | Allowed browser origins, default `http://localhost:8081` |
 | `ENVIRONMENT` | No | `production` hides the API docs |
 | `TEST_DATABASE_URL` | For tests | A separate throwaway database with "test" in its name |
@@ -80,7 +81,9 @@ Scan bill on the Home tab sends a photo to Google's Gemini API, fills in the det
 
 On the free plan [Google may use what you send](https://ai.google.dev/gemini-api/terms) to improve its products, and people may review it, so do not scan bills with medical, bank or identity details. The app sends the photo without its location data, plus the names of your expense categories. RupeeWise stores the details it read but not the photo.
 
-If Google withdraws the model, choose another free one from its [pricing page](https://ai.google.dev/gemini-api/docs/pricing) and set `GEMINI_MODEL`. To use another provider, write a class like `GeminiBillReader`, return it from `get_bill_reader` in `backend/app/api/deps.py`, and correct the privacy text in `frontend/app/receipts/scan.tsx`.
+Google often answers 503 on the free plan, which means the model is overloaded and nothing is wrong with your key. The backend then asks the fallback models, for up to a minute in all.
+
+Google plans to [shut down](https://ai.google.dev/gemini-api/docs/deprecations) `gemini-3.1-flash-lite` on 7 May 2027; the fallback models take over then. If it withdraws others, choose another free one from its [pricing page](https://ai.google.dev/gemini-api/docs/pricing) and set `GEMINI_MODEL` or `GEMINI_FALLBACK_MODELS`. To use another provider, write a class like `GeminiBillReader`, return it from `get_bill_reader` in `backend/app/api/deps.py`, and correct the privacy text in `frontend/app/receipts/scan.tsx`.
 
 ## Database migrations
 

@@ -1,6 +1,7 @@
 import base64
 import json
 import logging
+import time
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
@@ -14,7 +15,10 @@ logger = logging.getLogger("rupeewise")
 
 _URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _API_REVISION = "2026-05-20"
-_TIMEOUT = httpx.Timeout(45, connect=10)
+# Together shorter than the app waits (READING_TIMEOUT_MS in receipt-service.ts).
+_TOTAL_SECONDS = 60
+_ATTEMPT_SECONDS = 20
+_PAUSE_SECONDS = 2
 _NO_CATEGORY = "None of these"
 
 _INSTRUCTIONS = """\
@@ -45,17 +49,26 @@ _ERRORS_BY_STATUS = {
 }
 
 
+class _ModelUnavailable(BillReaderError):
+    """This model cannot answer now, but another one might."""
+
+    def __init__(self, message: str, *, try_again: bool) -> None:
+        super().__init__(message)
+        self.try_again = try_again
+
+
 class GeminiBillReader:
+    """Asks the first model, and the next ones when it is overloaded or out of free requests."""
+
     def __init__(
-        self, api_key: str, model: str, transport: httpx.BaseTransport | None = None
+        self, api_key: str, models: Sequence[str], transport: httpx.BaseTransport | None = None
     ) -> None:
         self._api_key = api_key
-        self._model = model
+        self._models = models
         self._transport = transport
 
     def read(self, image: bytes, mime_type: str, category_names: Sequence[str]) -> BillReading:
         body = {
-            "model": self._model,
             "system_instruction": _INSTRUCTIONS,
             "input": [
                 {"type": "text", "text": "Read this bill."},
@@ -74,20 +87,49 @@ class GeminiBillReader:
             # Google keeps a copy for later requests unless told not to.
             "store": False,
         }
-        return _to_reading(_answer_text(self._post(body)))
+        return _to_reading(_answer_text(self._ask(body)))
 
-    def _post(self, body: dict[str, Any]) -> Any:
+    def _ask(self, body: dict[str, Any]) -> Any:
+        """Try every model, then once more those that were only busy, while time is left."""
+        deadline = time.monotonic() + _TOTAL_SECONDS
+        models, message = list(self._models), _BUSY
+        for is_second_round in (False, True):
+            if is_second_round and models:
+                time.sleep(_PAUSE_SECONDS)
+            busy = []
+            for model in models:
+                seconds = min(_ATTEMPT_SECONDS, deadline - time.monotonic())
+                if seconds <= 1:
+                    raise BillReaderError(_BUSY)
+                try:
+                    return self._post({"model": model} | body, seconds)
+                except _ModelUnavailable as exc:
+                    message = str(exc)
+                    if exc.try_again:
+                        busy.append(model)
+            if busy:
+                message = _BUSY
+            models = busy
+        raise BillReaderError(message)
+
+    def _post(self, body: dict[str, Any], seconds: float) -> Any:
+        model = body["model"]
         # The key goes in a header because httpx logs URLs.
         headers = {"x-goog-api-key": self._api_key, "Api-Revision": _API_REVISION}
         try:
-            with httpx.Client(timeout=_TIMEOUT, transport=self._transport) as client:
+            with httpx.Client(timeout=seconds, transport=self._transport) as client:
                 response = client.post(_URL, json=body, headers=headers)
         except httpx.HTTPError as exc:
-            logger.warning("Gemini request failed: %s", type(exc).__name__)
-            raise BillReaderError(_BUSY) from exc
+            logger.warning("%s did not answer: %s", model, type(exc).__name__)
+            raise _ModelUnavailable(_BUSY, try_again=True) from exc
 
         if not response.is_success:
-            raise BillReaderError(_explain(response))
+            status = response.status_code
+            logger.warning("%s answered %s", model, status)
+            message = _explain(response)
+            if status in (404, 429) or status >= 500:
+                raise _ModelUnavailable(message, try_again=status >= 500)
+            raise BillReaderError(message)
         try:
             return response.json()
         except ValueError as exc:
@@ -98,7 +140,6 @@ class GeminiBillReader:
 def _explain(response: httpx.Response) -> str:
     """Google describes errors in more than one shape, so this looks for its fixed words."""
     status, text = response.status_code, response.text
-    logger.warning("Gemini answered %s", status)
     if "API_KEY_INVALID" in text:
         return _NOT_ACCEPTED
     if status == 429 and ("quota_exceeded" in text or "PerDay" in text):
