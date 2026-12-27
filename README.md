@@ -1,0 +1,97 @@
+# RupeeWise
+
+Know your money. Own your choices.
+
+A personal finance tracker: an Expo (React Native) app in `frontend/` and a FastAPI + PostgreSQL API in `backend/`.
+
+**Status:** Phase 1 is built: the project foundation, all database tables, and register/login. The Transactions, Accounts, Analytics and Home sections say which phase they arrive in. See [docs/SPEC.md](docs/SPEC.md) for the plan.
+
+## What you need
+
+- Python 3.11 or newer
+- Node.js 22.13 or newer (an even-numbered version: 22, 24 or 26)
+- A free [Neon](https://neon.com) PostgreSQL database
+- The Expo Go app on your phone, supporting Expo SDK 58
+
+## 1. Start the backend
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+cp .env.example .env               # Windows PowerShell: Copy-Item .env.example .env
+```
+
+Fill in `backend/.env` (see the table below), then create the tables and start the API:
+
+```bash
+alembic upgrade head
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Open http://localhost:8000/health. `{"status":"ok"}` means the API and database are both working. Interactive API docs are at http://localhost:8000/docs.
+
+`--host 0.0.0.0` lets your phone reach the API over Wi-Fi.
+
+## 2. Start the app
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npx expo start
+```
+
+Scan the QR code with your phone, on the same Wi-Fi as your computer. Press `w` instead for a browser preview.
+
+If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:8000/health` in the phone's browser. If that fails too, your firewall is probably blocking port 8000. The app cannot find the API by itself in Expo's `--tunnel` mode; set `EXPO_PUBLIC_API_URL` for that.
+
+## Environment variables
+
+`backend/.env` (never commit it):
+
+| Variable | Required | Meaning |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Neon's pooled connection string |
+| `JWT_SECRET_KEY` | Yes | Signs logins, 32+ characters. Generate: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `MIGRATION_DATABASE_URL` | No | Neon's direct string (no `-pooler`), used only by Alembic |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Login lifetime, default 10080 (7 days) |
+| `CORS_ORIGINS` | No | Allowed browser origins, default `http://localhost:8081` |
+| `ENVIRONMENT` | No | `production` hides the API docs |
+| `TEST_DATABASE_URL` | For tests | A separate throwaway database with "test" in its name |
+
+`frontend/.env` (optional):
+
+| Variable | Meaning |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | API address. Worked out automatically in development; required for release builds, where it should be `https://` |
+
+## Database migrations
+
+Run these in `backend/` with the virtual environment active:
+
+```bash
+alembic upgrade head                               # apply all migrations
+alembic revision --autogenerate -m "what changed"  # after editing app/models; read the result
+alembic check                                      # models and migrations agree?
+alembic downgrade -1                               # undo the last one (deletes its data)
+```
+
+## Tests
+
+Create a second database in Neon named `rupeewise_test` and set `TEST_DATABASE_URL`. **Its tables are dropped on every run.**
+
+```bash
+cd backend && python -m pytest && ruff check .
+cd frontend && npm run typecheck
+```
+
+## How it fits together
+
+- **Backend:** `api` (HTTP) → `services` (rules) → `repositories` (queries) → `models` (tables).
+- **Isolation:** every table carries `user_id`, and composite foreign keys make PostgreSQL itself reject a transaction that points at another user's account or category.
+- **Money:** `NUMERIC(14,2)`, always positive; the transaction type decides the sign. Balances are derived, never stored.
+- **Errors:** always `{"error": {"code", "message", "fields"}}`.
+- **Frontend:** screens in `app/`, feature code in `features/`, all network calls in `services/`, colours only in `constants/theme.ts`.
