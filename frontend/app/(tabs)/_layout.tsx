@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { View } from 'react-native';
 
 import { colors } from '@/constants/theme';
+import { AddTransactionButton } from '@/features/transactions/components/add-transaction-button';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -22,6 +24,12 @@ const TABS: { name: string; title: string; icon: IconName; activeIcon: IconName 
 export default function TabsLayout() {
   return (
     <Tabs
+      screenLayout={({ children }) => (
+        <View className="flex-1">
+          {children}
+          <AddTransactionButton />
+        </View>
+      )}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,

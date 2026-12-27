@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ActivityIndicator, Text } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,11 @@ export default function ProfileScreen() {
           </>
         )}
       </Card>
+      <Button
+        label="Manage categories"
+        variant="secondary"
+        onPress={() => router.push('/categories')}
+      />
       <Button label="Log out" variant="secondary" onPress={signOut} />
     </Screen>
   );
