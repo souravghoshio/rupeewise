@@ -52,6 +52,7 @@ Use [CloudShell in Singapore](https://ap-southeast-1.console.aws.amazon.com/clou
    | `JwtSecretKey` | The text you copied. It stays hidden too. |
    | `AlertEmail` | Your email address |
    | `AllowRegistration` | Enter for `false` if you already have a RupeeWise account in this database, otherwise `true` |
+   | `GeminiApiKey` | The `GEMINI_API_KEY` from your `backend/.env`, for the bill scanner. It stays hidden. Press Enter to leave the scanner off. |
    | `Api Function Url has no authentication. Is this okay?` | `y`. Your phone has no AWS login; RupeeWise checks its own. |
 
 4. When it finishes it prints **ApiUrl**. Open that address with `health` added to the end. `{"status":"ok"}` means the backend and database are working.
@@ -94,4 +95,4 @@ In CloudShell, run `sam delete --stack-name rupeewise --region ap-southeast-1`. 
 - The address is public, but everything except `/health`, login and sign-up needs a login.
 - Sign-ups are closed unless `AllowRegistration` is `true`.
 - After 5 failed logins for one email from one internet address, further tries from there are refused for up to 15 minutes. Across all addresses the limit is 30.
-- Your Neon connection string and `JwtSecretKey` are kept as encrypted settings on the function. Anyone who can sign in to your AWS account can read them, so turn on two-step sign-in (MFA) for it.
+- Your Neon connection string, `JwtSecretKey` and `GeminiApiKey` are kept as encrypted settings on the function. Anyone who can sign in to your AWS account can read them, so turn on two-step sign-in (MFA) for it.

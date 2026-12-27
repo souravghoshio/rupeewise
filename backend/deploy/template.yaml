@@ -21,6 +21,11 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Set to true only while creating your account
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Turns on the bill scanner. Leave empty to keep it off
 
 Resources:
   Api:
@@ -31,12 +36,14 @@ Resources:
       Runtime: python3.14
       Architectures: [x86_64]
       MemorySize: 1024
-      Timeout: 30
+      # Reading a bill can take a minute when Google is busy.
+      Timeout: 75
       Environment:
         Variables:
           DATABASE_URL: !Ref DatabaseUrl
           JWT_SECRET_KEY: !Ref JwtSecretKey
           ALLOW_REGISTRATION: !Ref AllowRegistration
+          GEMINI_API_KEY: !Ref GeminiApiKey
           ENVIRONMENT: production
       LoggingConfig:
         LogGroup: !Ref ApiLogs
