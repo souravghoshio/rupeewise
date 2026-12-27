@@ -4,7 +4,7 @@ Know your money. Own your choices.
 
 A personal finance tracker: an Expo (React Native) app in `frontend/` and a FastAPI + PostgreSQL API in `backend/`.
 
-**Status:** Phases 1 and 2 are built: register/login, accounts, income and expenses, categories, transfers, and a searchable transaction history. Home and Analytics arrive in Phase 3. See [docs/SPEC.md](docs/SPEC.md) for the plan.
+**Status:** Phases 1 to 3 are built: register/login, accounts, income and expenses, categories, transfers, a searchable transaction history, the Home dashboard, and Analytics. The bill scanner arrives in Phase 4. See [docs/SPEC.md](docs/SPEC.md) for the plan.
 
 ## What you need
 
@@ -103,6 +103,7 @@ docker run -d --rm --name rupeewise-test -e POSTGRES_PASSWORD=test -e POSTGRES_D
 - **Isolation:** every table carries `user_id`, and composite foreign keys make PostgreSQL itself reject a transaction that points at another user's account or category.
 - **Money:** `NUMERIC(14,2)`, always positive; the transaction type decides the sign. Balances are derived, never stored.
 - **Rules:** an account with history is archived rather than deleted, archived accounts take no new entries, a category in use cannot be deleted, and dates cannot be in the future.
+- **Analytics:** `/analytics/*` works every figure out from the transactions table for a given date range. Transfers are never counted, subcategories count under their parent, and the total balance includes archived accounts. A range that starts on the 1st is compared with the same days of the month before; any other range with the same number of days just before it. Weeks start on Monday.
 - **Amounts in the API** are text, such as `"1500.50"`, so no client rounds them.
 - **Errors:** always `{"error": {"code", "message", "fields"}}`.
 - **Frontend:** screens in `app/`, feature code in `features/`, all network calls in `services/`, colours only in `constants/theme.ts`.

@@ -22,6 +22,7 @@ const PAGES = [
   'categories/index',
   'categories/new',
   'categories/[id]',
+  'receipts/scan',
   'transactions/new',
   'transactions/[id]/index',
   'transactions/[id]/edit',

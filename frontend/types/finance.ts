@@ -2,6 +2,8 @@
 export type Money = string;
 /** A calendar date without a time: "2026-01-15". */
 export type IsoDate = string;
+/** Both dates are included. */
+export type DateRange = { date_from: IsoDate; date_to: IsoDate };
 
 export type EntryType = 'INCOME' | 'EXPENSE';
 export type AccountType = 'SAVINGS' | 'CURRENT' | 'CASH' | 'WALLET' | 'OTHER';

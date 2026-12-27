@@ -1,6 +1,6 @@
 # RupeeWise
 
-Read README.md for setup and docs/SPEC.md for requirements. Phases 1 and 2 are done; Phase 3 is next.
+Read README.md for setup and docs/SPEC.md for requirements. Phases 1 to 3 are done; Phase 4 is next.
 
 ## Working rules
 
@@ -24,5 +24,6 @@ Read README.md for setup and docs/SPEC.md for requirements. Phases 1 and 2 are d
 
 - Expo SDK 58, Expo Router (`app/`), NativeWind 4 with Tailwind 3. See frontend/AGENTS.md.
 - API calls only in `services/`; React Query hooks in `features/*/hooks.ts`; no business logic in components.
+- Charts over time go through `features/analytics/components/chart-frame.tsx`. `tslib` is listed in package.json only because react-native-gifted-charts needs it without declaring it.
 - Use theme classes (`bg-surface`, `text-ink-muted`), never raw hex values.
 - Run `npm run typecheck` in `frontend/`.

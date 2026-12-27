@@ -10,6 +10,14 @@ export function formatMoney(amount: Money): string {
   return `${negative ? '-' : ''}₹${grouped}.${paise.padEnd(2, '0')}`;
 }
 
+/** For chart axes, where space is short: 1500 is "₹1.5K", 250000 is "₹2.5L". */
+export function formatShortMoney(amount: number): string {
+  const size = Math.abs(amount);
+  const [unit, suffix] =
+    size >= 1e7 ? [1e7, 'Cr'] : size >= 1e5 ? [1e5, 'L'] : size >= 1e3 ? [1e3, 'K'] : [1, ''];
+  return `${amount < 0 ? '-' : ''}₹${Number((size / unit).toFixed(2))}${suffix}`;
+}
+
 const PLAIN = /^\d+(\.\d*)?$/;
 const WITH_COMMAS = /^\d{1,3}(,\d{2,3})*,\d{3}(\.\d*)?$/;
 
