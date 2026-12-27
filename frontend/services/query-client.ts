@@ -19,7 +19,7 @@ export const queryClient = new QueryClient({
  * money is refreshed together. Only what is on screen is fetched again straight away.
  */
 export function refreshFinanceData() {
-  for (const key of ['accounts', 'categories', 'transactions', 'transfers']) {
+  for (const key of ['accounts', 'categories', 'transactions', 'transfers', 'analytics']) {
     void queryClient.invalidateQueries({ queryKey: [key] });
   }
 }

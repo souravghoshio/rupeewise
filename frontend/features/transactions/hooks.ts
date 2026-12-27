@@ -6,12 +6,22 @@ import {
   type TransactionFilters,
   type TransactionInput,
 } from '@/services/transaction-service';
+import type { DateRange } from '@/types/finance';
 
 export function useTransactions(filters: TransactionFilters) {
   return useInfiniteQuery({
     queryKey: ['transactions', 'list', filters],
     queryFn: ({ pageParam }) => transactionService.list(filters, pageParam),
     ...nextPage,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** The newest few transactions between two dates. */
+export function useRecentTransactions(range: DateRange, count: number) {
+  return useQuery({
+    queryKey: ['transactions', 'recent', range, count],
+    queryFn: () => transactionService.list(range, 1, count),
     placeholderData: keepPreviousData,
   });
 }

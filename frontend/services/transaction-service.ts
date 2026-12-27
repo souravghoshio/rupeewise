@@ -25,8 +25,8 @@ export type TransactionFilters = {
 };
 
 export const transactionService = {
-  list: (filters: TransactionFilters, page: number) =>
-    apiRequest<Page<Transaction>>(`/transactions${queryString({ ...filters, page })}`),
+  list: (filters: TransactionFilters, page: number, page_size?: number) =>
+    apiRequest<Page<Transaction>>(`/transactions${queryString({ ...filters, page, page_size })}`),
   get: (id: string) => apiRequest<Transaction>(`/transactions/${id}`),
   create: (input: TransactionInput) =>
     apiRequest<Transaction>('/transactions', { method: 'POST', body: input }),
