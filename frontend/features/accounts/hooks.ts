@@ -1,7 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { accountService, type AccountInput } from '@/services/account-service';
+import { accountService } from '@/services/account-service';
 import { refreshFinanceData } from '@/services/query-client';
+import type { AccountInput } from '@/types/finance';
 
 export function useAccounts() {
   return useQuery({ queryKey: ['accounts'], queryFn: accountService.list });

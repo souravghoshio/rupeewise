@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 
+import { FieldError } from '@/components/ui/chips';
 import { colors } from '@/constants/theme';
 
 type FormFieldProps<T extends FieldValues> = Omit<
@@ -13,19 +14,19 @@ type FormFieldProps<T extends FieldValues> = Omit<
   name: Path<T>;
   label: string;
   /** Hides the text and adds a button to show it. */
-  password?: boolean;
+  secret?: boolean;
 };
 
 export function FormField<T extends FieldValues>({
   control,
   name,
   label,
-  password = false,
+  secret = false,
   ...inputProps
 }: FormFieldProps<T>) {
   const { field, fieldState } = useController({ control, name });
   const [isFocused, setIsFocused] = useState(false);
-  const [isHidden, setIsHidden] = useState(password);
+  const [isHidden, setIsHidden] = useState(secret);
   const error = fieldState.error?.message;
   const border = error ? 'border-danger' : isFocused ? 'border-secondary' : 'border-line';
 
@@ -48,10 +49,10 @@ export function FormField<T extends FieldValues>({
           placeholderTextColor={colors['ink-muted']}
           className="h-full flex-1 px-4 text-base text-ink web:outline-none"
         />
-        {password && (
+        {secret && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={isHidden ? 'Show password' : 'Hide password'}
+            accessibilityLabel={isHidden ? 'Show text' : 'Hide text'}
             onPress={() => setIsHidden(!isHidden)}
             className="h-full w-14 items-center justify-center"
           >
@@ -63,11 +64,7 @@ export function FormField<T extends FieldValues>({
           </Pressable>
         )}
       </View>
-      {error && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
-          {error}
-        </Text>
-      )}
+      <FieldError message={error} />
     </View>
   );
 }

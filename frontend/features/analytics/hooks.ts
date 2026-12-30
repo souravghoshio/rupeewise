@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { analyticsService, type SeriesParams } from '@/services/analytics-service';
+import { analyticsService } from '@/services/analytics-service';
+import type { SeriesParams } from '@/types/analytics';
 import type { DateRange } from '@/types/finance';
 
 // The last figures stay on screen, dimmed by SectionCard, while another period loads.

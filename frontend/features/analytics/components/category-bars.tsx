@@ -1,5 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
+import { colors } from '@/constants/theme';
+import { categoryIcon } from '@/features/categories/icons';
 import type { CategoryAmount } from '@/types/analytics';
 import { formatMoney } from '@/utils/money';
 
@@ -21,7 +24,8 @@ export function CategoryBars({ items, compare = false }: CategoryBarsProps) {
     <View className="gap-4">
       {items.map((item) => (
         <View key={item.category_id} accessible className="gap-1">
-          <View className="flex-row justify-between gap-3">
+          <View className="flex-row items-center gap-2">
+            <Ionicons name={categoryIcon(item.category_id)} size={18} color={colors.primary} />
             <Text numberOfLines={1} className="flex-1 text-base text-ink">
               {item.category_name}
             </Text>

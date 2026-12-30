@@ -12,5 +12,3 @@ export const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
   WALLET: { label: 'Digital wallet', icon: 'phone-portrait-outline' },
   OTHER: { label: 'Other', icon: 'ellipsis-horizontal-circle-outline' },
 };
-
-export const needsBankName = (type: string) => type === 'SAVINGS' || type === 'CURRENT';

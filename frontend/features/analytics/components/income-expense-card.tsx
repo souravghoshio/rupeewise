@@ -1,7 +1,7 @@
 import { SectionCard } from '@/components/ui/section-card';
 import { IncomeExpenseChart } from '@/features/analytics/components/income-expense-chart';
 import { useIncomeExpense } from '@/features/analytics/hooks';
-import type { SeriesParams } from '@/services/analytics-service';
+import type { SeriesParams } from '@/types/analytics';
 import { formatRange } from '@/utils/dates';
 
 export function IncomeExpenseCard({ series }: { series: SeriesParams }) {

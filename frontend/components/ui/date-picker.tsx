@@ -3,11 +3,12 @@ import { useState, type ComponentProps } from 'react';
 import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 
+import { Chips } from '@/components/ui/chips';
 import { PickerBox } from '@/components/ui/picker-box';
 import { Sheet } from '@/components/ui/sheet';
 import { colors } from '@/constants/theme';
 import type { IsoDate } from '@/types/finance';
-import { formatDate, MONTHS, todayIso, toIsoDate } from '@/utils/dates';
+import { addDays, formatDate, MONTHS, todayIso, toIsoDate } from '@/utils/dates';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -128,14 +129,27 @@ type DateFieldProps<T extends FieldValues> = {
   label: string;
 };
 
+/** A date with shortcuts for the two days that most entries are about. */
 export function DateField<T extends FieldValues>({ control, name, label }: DateFieldProps<T>) {
   const { field, fieldState } = useController({ control, name });
+  const today = todayIso();
   return (
-    <DatePicker
-      label={label}
-      value={field.value}
-      onChange={field.onChange}
-      error={fieldState.error?.message}
-    />
+    <View className="gap-2">
+      <DatePicker
+        label={label}
+        value={field.value}
+        onChange={field.onChange}
+        error={fieldState.error?.message}
+      />
+      <Chips
+        label={`${label} shortcuts`}
+        options={[
+          { value: today, label: 'Today' },
+          { value: addDays(today, -1), label: 'Yesterday' },
+        ]}
+        value={field.value}
+        onChange={field.onChange}
+      />
+    </View>
   );
 }

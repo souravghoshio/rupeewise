@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-import type { TransactionInput } from '@/services/transaction-service';
-import type { Transaction } from '@/types/finance';
+import type { Transaction, TransactionInput } from '@/types/finance';
 import {
   optionalText,
   pastOrPresentDate,
@@ -22,7 +21,7 @@ export const transactionSchema = z.object({
 
 export type TransactionFormValues = z.input<typeof transactionSchema>;
 
-/** The API stores one category: the subcategory when there is one, otherwise the parent. */
+/** An entry has one category: the subcategory when there is one, otherwise the parent. */
 export function toTransactionInput(values: z.output<typeof transactionSchema>): TransactionInput {
   const { subcategory_id, ...input } = values;
   return {

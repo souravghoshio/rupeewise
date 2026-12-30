@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "paths": { "@/*": ["../*"] } },
+  "include": ["**/*.ts", "../nativewind-env.d.ts", "../types/expo.d.ts"],
+  "exclude": []
+}

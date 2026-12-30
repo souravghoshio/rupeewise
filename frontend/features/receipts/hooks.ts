@@ -3,12 +3,12 @@ import { useMutation } from '@tanstack/react-query';
 import { getBillPhoto, type BillPhoto, type PhotoSource } from '@/features/receipts/photo';
 import { refreshFinanceData } from '@/services/query-client';
 import { receiptService } from '@/services/receipt-service';
-import type { TransactionInput } from '@/services/transaction-service';
+import type { TransactionInput } from '@/types/finance';
 
 /** Takes one photo of a bill, or picks one, and has it read. */
 export function useBillScan() {
   const read = useMutation({
-    mutationFn: (photo: BillPhoto) => receiptService.upload(photo.base64),
+    mutationFn: (photo: BillPhoto) => receiptService.read(photo.base64),
   });
   const pick = useMutation({
     mutationFn: (source: PhotoSource) => getBillPhoto(source),

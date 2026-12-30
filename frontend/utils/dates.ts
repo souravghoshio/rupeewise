@@ -20,6 +20,16 @@ export function formatDate(date: IsoDate): string {
   return `${day} ${MONTHS[month - 1].slice(0, 3)} ${year}`;
 }
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Today", "Yesterday" or "Thursday, 15 Jan 2026". */
+export function formatDay(date: IsoDate): string {
+  const today = todayIso();
+  if (date === today) return 'Today';
+  if (date === addDays(today, -1)) return 'Yesterday';
+  return `${WEEKDAYS[fromIsoDate(date).getDay()]}, ${formatDate(date)}`;
+}
+
 /** Local midnight, so stepping by days or months never slips into the day before. */
 export function fromIsoDate(date: IsoDate): Date {
   const [year, month, day] = date.split('-').map(Number);
@@ -40,7 +50,7 @@ export function addMonths(date: IsoDate, months: number): IsoDate {
   return toIsoDate(new Date(year, month - 1 + months, 1));
 }
 
-/** Weeks start on Monday, as they do in the API. */
+/** Weeks start on Monday. */
 export const startOfWeek = (date: IsoDate): IsoDate =>
   addDays(date, -((fromIsoDate(date).getDay() + 6) % 7));
 
@@ -58,3 +68,7 @@ export function formatRange({ date_from, date_to }: DateRange): string {
 }
 
 export const formatTimestamp = (timestamp: string) => formatDate(toIsoDate(new Date(timestamp)));
+
+/** Whether text is a real date, such as "2026-02-28" but not "2026-02-30". */
+export const isIsoDate = (text: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) && toIsoDate(fromIsoDate(text)) === text;

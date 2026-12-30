@@ -1,12 +1,8 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
 import { nextPage, refreshFinanceData } from '@/services/query-client';
-import {
-  transactionService,
-  type TransactionFilters,
-  type TransactionInput,
-} from '@/services/transaction-service';
-import type { DateRange } from '@/types/finance';
+import { transactionService } from '@/services/transaction-service';
+import type { DateRange, TransactionFilters, TransactionInput } from '@/types/finance';
 
 export function useTransactions(filters: TransactionFilters) {
   return useInfiniteQuery({
@@ -39,6 +35,14 @@ export function useSaveTransaction(id?: string) {
     mutationFn: (input: TransactionInput) =>
       id ? transactionService.update(id, input) : transactionService.create(input),
     onSuccess: refreshFinanceData,
+  });
+}
+
+/** The account to start a new entry with. */
+export function useSuggestedAccount() {
+  return useQuery({
+    queryKey: ['transactions', 'suggested-account'],
+    queryFn: transactionService.suggestAccount,
   });
 }
 

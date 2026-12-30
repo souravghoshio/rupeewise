@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { AmountField } from '@/components/ui/amount-field';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-picker';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -14,7 +15,7 @@ import { useAccounts } from '@/features/accounts/hooks';
 import { accountOptions } from '@/features/accounts/options';
 import { useCreateTransfer } from '@/features/transfers/hooks';
 import { transferSchema } from '@/features/transfers/schemas';
-import { useFormApiErrors } from '@/hooks/use-form-api-errors';
+import { useFormErrors } from '@/hooks/use-form-errors';
 import { todayIso } from '@/utils/dates';
 import { goBack } from '@/utils/navigation';
 
@@ -31,7 +32,7 @@ export default function NewTransferScreen() {
       description: '',
     },
   });
-  const formError = useFormApiErrors(form, create.error);
+  const formError = useFormErrors(form, create.error);
   const source = useWatch({ control: form.control, name: 'from_account_id' });
   const submit = form.handleSubmit((values) =>
     create.mutate(values, { onSuccess: () => goBack('/transfers') }),
@@ -61,6 +62,7 @@ export default function NewTransferScreen() {
   return (
     <StackPage title="Transfer money">
       <FormError message={formError} />
+      <AmountField control={form.control} name="amount" autoFocus />
       <SelectField
         control={form.control}
         name="from_account_id"
@@ -75,13 +77,6 @@ export default function NewTransferScreen() {
         name="to_account_id"
         label="To"
         options={options.filter((option) => option.value !== source)}
-      />
-      <FormField
-        control={form.control}
-        name="amount"
-        label="Amount (₹)"
-        placeholder="0.00"
-        keyboardType="decimal-pad"
       />
       <DateField control={form.control} name="occurred_on" label="Date" />
       <FormField control={form.control} name="description" label="Description (optional)" />

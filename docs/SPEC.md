@@ -1,6 +1,16 @@
 # RupeeWise requirements
 
-Condensed from the original brief. Phases 1 to 4 are complete and described in README.md.
+Condensed from the original brief. Phases 1 to 4 are complete. Version 2 then moved everything onto the phone; the README describes it.
+
+## Version 2: offline first
+
+- Everything runs on the phone: SQLite instead of the API and Neon, with the calculations in TypeScript. No hosted backend, no login. One person uses it.
+- The phone's own fingerprint or PIN locks the app.
+- Bills are still read by Gemini, called from the phone with the user's own key from Profile. The key stays in the phone's encrypted storage: never in code, the APK or a backup.
+- Backup and restore through one file the user can keep in Google Drive, a reminder, and a CSV export.
+- **Later, not now:** sync between devices, for example through Google Drive. Records already have ids that are unique across phones, a time of last change, and a note for each deletion.
+
+Where the phases below mention an API, the same functions are now in `frontend/services/`. Home's quick actions are Expense, Income, Transfer and Scan bill.
 
 INR only at first. No bank integration. Never ask for or store bank logins, card PINs or OTPs.
 

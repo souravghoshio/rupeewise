@@ -3,8 +3,6 @@ import { z } from 'zod';
 import { todayIso } from '@/utils/dates';
 import { parseMoney } from '@/utils/money';
 
-// These limits match backend/app/schemas/common.py, which has the final say.
-
 export const positiveMoney = z.string().transform((text, context) => {
   const amount = parseMoney(text);
   if (amount && /[1-9]/.test(amount)) return amount;

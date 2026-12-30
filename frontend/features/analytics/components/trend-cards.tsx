@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { SectionCard } from '@/components/ui/section-card';
 import { SAVINGS, SPENDING, TrendChart } from '@/features/analytics/components/trend-chart';
 import { useTrends } from '@/features/analytics/hooks';
-import type { SeriesParams } from '@/services/analytics-service';
+import type { SeriesParams } from '@/types/analytics';
 import { formatRange } from '@/utils/dates';
 import { formatMoney } from '@/utils/money';
 

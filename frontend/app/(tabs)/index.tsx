@@ -6,38 +6,38 @@ import { MonthPicker } from '@/components/ui/month-picker';
 import { Screen } from '@/components/ui/screen';
 import { useAccounts } from '@/features/accounts/hooks';
 import { IncomeExpenseCard } from '@/features/analytics/components/income-expense-card';
-import { SummaryCard } from '@/features/analytics/components/summary-card';
 import { TopCategoriesCard } from '@/features/analytics/components/top-categories-card';
 import { monthRange, monthSeries } from '@/features/analytics/ranges';
-import { useCurrentUser } from '@/features/auth/hooks';
+import { BackupReminder } from '@/features/backup/components/backup-reminder';
 import { BalanceCard } from '@/features/dashboard/components/balance-card';
 import { QuickActions } from '@/features/dashboard/components/quick-actions';
 import { RecentTransactions } from '@/features/dashboard/components/recent-transactions';
+import { useProfile } from '@/features/profile/hooks';
 import { startOfMonth, todayIso } from '@/utils/dates';
 
 export default function HomeScreen() {
-  const { data: user } = useCurrentUser();
+  const { data: profile } = useProfile();
   const { data: accounts } = useAccounts();
   const [month, setMonth] = useState(() => startOfMonth(todayIso()));
   const range = monthRange(month);
 
   return (
-    <Screen title={user ? `Hello, ${user.full_name}` : 'Hello'}>
-      <BalanceCard range={range} />
-      <QuickActions />
+    <Screen title={`Hello, ${profile?.full_name.split(' ')[0] ?? ''}`}>
+      <BackupReminder />
       {accounts?.length === 0 ? (
         <EmptyState
           title="Start with an account"
-          message="Add a bank account, cash or a wallet. Your income, spending and charts appear here once you record transactions."
+          message="Add a bank account, cash or a wallet with the money in it today. Then record what you earn and spend."
           action={{ label: 'Add account', onPress: () => router.push('/accounts/new') }}
         />
       ) : (
         <>
           <MonthPicker value={month} onChange={setMonth} />
-          <SummaryCard range={range} />
+          <BalanceCard range={range} />
+          <QuickActions />
+          <RecentTransactions range={range} />
           <TopCategoriesCard title="Spending by category" range={range} />
           <IncomeExpenseCard series={monthSeries(month)} />
-          <RecentTransactions range={range} />
         </>
       )}
     </Screen>

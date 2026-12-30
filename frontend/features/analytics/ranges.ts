@@ -1,4 +1,4 @@
-import type { SeriesParams } from '@/services/analytics-service';
+import type { SeriesParams } from '@/types/analytics';
 import type { DateRange, IsoDate } from '@/types/finance';
 import { addDays, addMonths, fromIsoDate, startOfMonth, startOfWeek, todayIso } from '@/utils/dates';
 
@@ -7,7 +7,7 @@ const LOOK_BACK = 6;
 /** Keeps a custom range to a number of columns that fits on a phone. */
 const MAX_CUSTOM_DAYS = 731;
 
-/** The API takes no future dates, so the current month or week stops at today. */
+/** Entries are never in the future, so the current month or week stops at today. */
 const upToToday = (date: IsoDate): IsoDate => (date > todayIso() ? todayIso() : date);
 
 export const monthRange = (month: IsoDate): DateRange => ({
