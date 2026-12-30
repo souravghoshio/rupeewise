@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { FormField } from '@/components/ui/form-field';
-import { useFormApiErrors } from '@/hooks/use-form-api-errors';
+import { useFormErrors } from '@/hooks/use-form-errors';
 import { requiredText } from '@/utils/form-schemas';
 
 const categorySchema = z.object({ name: requiredText(60, 'Enter a name') });
@@ -20,7 +20,7 @@ type CategoryFormProps = {
 
 export function CategoryForm({ name = '', submitLabel, ...props }: CategoryFormProps) {
   const form = useForm({ resolver: zodResolver(categorySchema), defaultValues: { name } });
-  const formError = useFormApiErrors(form, props.error);
+  const formError = useFormErrors(form, props.error);
   const submit = form.handleSubmit((values) => props.onSubmit(values.name));
   return (
     <>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "RupeeWise",
     "slug": "rupeewise",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,6 +11,7 @@
     },
     "android": {
       "package": "com.rupeewise.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#123B35",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -41,6 +42,13 @@
           "image": "./assets/splash-icon.png",
           "backgroundColor": "#F7F8F5",
           "imageWidth": 160
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "RupeeWise uses Face ID to unlock the app."
         }
       ]
     ],

@@ -6,9 +6,9 @@ import { Pressable, Text, View } from 'react-native';
 import { colors } from '@/constants/theme';
 
 const ACTIONS: { label: string; icon: ComponentProps<typeof Ionicons>['name']; href: Href }[] = [
-  { label: 'Add income', icon: 'arrow-down', href: '/transactions/new?type=INCOME' },
-  { label: 'Add expense', icon: 'arrow-up', href: '/transactions/new?type=EXPENSE' },
-  { label: 'Add account', icon: 'wallet-outline', href: '/accounts/new' },
+  { label: 'Expense', icon: 'arrow-up', href: '/transactions/new?type=EXPENSE' },
+  { label: 'Income', icon: 'arrow-down', href: '/transactions/new?type=INCOME' },
+  { label: 'Transfer', icon: 'swap-horizontal', href: '/transfers/new' },
   { label: 'Scan bill', icon: 'scan-outline', href: '/receipts/scan' },
 ];
 

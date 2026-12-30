@@ -7,8 +7,7 @@ import { Select, type SelectOption } from '@/components/ui/select';
 import { useAccounts } from '@/features/accounts/hooks';
 import { useCategories } from '@/features/categories/hooks';
 import { groupCategories } from '@/features/categories/tree';
-import type { TransactionFilters, TransactionSort } from '@/services/transaction-service';
-import type { EntryType } from '@/types/finance';
+import type { EntryType, TransactionFilters, TransactionSort } from '@/types/finance';
 
 const TYPES: { value: EntryType | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'All' },

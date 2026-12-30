@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/ui/empty-state';
@@ -12,7 +12,21 @@ import { FilterPanel } from '@/features/transactions/components/filter-panel';
 import { TransactionRow } from '@/features/transactions/components/transaction-row';
 import { useTransactions } from '@/features/transactions/hooks';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import type { TransactionFilters } from '@/services/transaction-service';
+import type { Transaction, TransactionFilters } from '@/types/finance';
+import { formatDay } from '@/utils/dates';
+
+type Section = { title: string; data: Transaction[] };
+
+/** Days in the order of the list, or one untitled section when it is sorted by amount. */
+function toSections(transactions: Transaction[], byDay: boolean): Section[] {
+  const sections: Section[] = [];
+  for (const transaction of transactions) {
+    const title = byDay ? formatDay(transaction.occurred_on) : '';
+    if (sections.at(-1)?.title !== title) sections.push({ title, data: [] });
+    sections.at(-1)!.data.push(transaction);
+  }
+  return sections;
+}
 
 export default function TransactionsScreen() {
   const insets = useSafeAreaInsets();
@@ -27,6 +41,7 @@ export default function TransactionsScreen() {
   const total = list.data?.pages[0].total ?? 0;
   const { sort, ...narrowing } = filters;
   const activeFilters = Object.values(narrowing).filter(Boolean).length;
+  const byDay = !sort?.startsWith('amount');
   const isNarrowed = activeFilters > 0 || search !== '';
 
   const header = (
@@ -95,8 +110,8 @@ export default function TransactionsScreen() {
   );
 
   return (
-    <FlatList
-      className="flex-1 bg-background"
+    <SectionList
+      style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingTop: insets.top + 20,
         paddingBottom: TAB_BOTTOM_SPACE,
@@ -106,13 +121,29 @@ export default function TransactionsScreen() {
         alignSelf: 'center',
       }}
       keyboardShouldPersistTaps="handled"
-      data={transactions}
+      stickySectionHeadersEnabled={false}
+      sections={toSections(transactions, byDay)}
       keyExtractor={(transaction) => transaction.id}
-      renderItem={({ item }) => (
-        <View className="pb-3">
-          <TransactionRow transaction={item} />
-        </View>
-      )}
+      renderSectionHeader={({ section }) =>
+        section.title ? (
+          <Text accessibilityRole="header" className="px-1 pb-2 text-sm font-semibold text-ink-muted">
+            {section.title}
+          </Text>
+        ) : null
+      }
+      renderItem={({ item, index, section }) => {
+        const isFirst = index === 0;
+        const isLast = index === section.data.length - 1;
+        return (
+          <View
+            className={`overflow-hidden border-x border-t border-line bg-surface ${
+              isFirst ? 'rounded-t-card' : ''
+            } ${isLast ? 'mb-5 rounded-b-card border-b' : ''}`}
+          >
+            <TransactionRow transaction={item} showDate={!byDay} />
+          </View>
+        );
+      }}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { FieldError } from '@/components/ui/chips';
 import { colors } from '@/constants/theme';
 
 type PickerBoxProps = {
@@ -51,11 +52,7 @@ export function PickerBox(props: PickerBoxProps) {
           </Pressable>
         )}
       </View>
-      {error && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
-          {error}
-        </Text>
-      )}
+      <FieldError message={error} />
     </View>
   );
 }

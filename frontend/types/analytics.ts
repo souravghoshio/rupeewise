@@ -1,4 +1,4 @@
-import type { IsoDate, Money } from '@/types/finance';
+import type { DateRange, IsoDate, Money } from '@/types/finance';
 
 export type GroupBy = 'day' | 'week' | 'month';
 
@@ -37,3 +37,4 @@ export type TrendPeriod = Period & {
   cumulative_savings: Money;
 };
 export type Trends = { average_expenses: Money; items: TrendPeriod[] };
+export type SeriesParams = DateRange & { group_by: GroupBy };

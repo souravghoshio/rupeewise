@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { DetailRow } from '@/components/ui/detail-row';
 import { FormError } from '@/components/ui/form-error';
+import { ListGroup } from '@/components/ui/list-group';
 import { QueryStatus } from '@/components/ui/query-status';
 import { StackPage } from '@/components/ui/stack-page';
 import { ACCOUNT_TYPES } from '@/features/accounts/account-types';
@@ -90,9 +91,13 @@ function AccountHistory({ accountId }: { accountId: string }) {
       {transactions.data && entries.length === 0 && (
         <Text className="text-base text-ink-muted">None yet.</Text>
       )}
-      {entries.map((transaction) => (
-        <TransactionRow key={transaction.id} transaction={transaction} />
-      ))}
+      {entries.length > 0 && (
+        <ListGroup>
+          {entries.map((transaction) => (
+            <TransactionRow key={transaction.id} transaction={transaction} showDate />
+          ))}
+        </ListGroup>
+      )}
       {transactions.hasNextPage && (
         <Button
           label="Show more transactions"
@@ -105,9 +110,13 @@ function AccountHistory({ accountId }: { accountId: string }) {
         <QueryStatus error={transfers.error} onRetry={transfers.refetch} />
       )}
       {moves.length > 0 && <Text className="text-lg font-semibold text-ink">Transfers</Text>}
-      {moves.map((transfer) => (
-        <TransferRow key={transfer.id} transfer={transfer} />
-      ))}
+      {moves.length > 0 && (
+        <ListGroup>
+          {moves.map((transfer) => (
+            <TransferRow key={transfer.id} transfer={transfer} />
+          ))}
+        </ListGroup>
+      )}
       {transfers.hasNextPage && (
         <Button
           label="Show more transfers"

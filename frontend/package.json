@@ -1,6 +1,6 @@
 {
   "name": "rupeewise",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -8,13 +8,19 @@
     "@tanstack/react-query": "^5.108.10",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.18",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.18",
+    "expo-local-authentication": "~58.0.3",
     "expo-router": "~58.1.2",
     "expo-secure-store": "~58.0.4",
+    "expo-sharing": "~58.0.25",
     "expo-splash-screen": "~58.0.16",
+    "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
     "nativewind": "^4.2.7",
     "react": "19.3.0",
@@ -29,21 +35,23 @@
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3",
     "tslib": "^2.9.1",
-    "zod": "^4.6.7",
-    "zustand": "^5.1.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "~19.3.0",
     "babel-preset-expo": "^58.0.32",
     "tailwindcss": "^3.4.19",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "test": "vitest run"
   },
   "private": true
 }

@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { FormField } from '@/components/ui/form-field';
 import { SelectField } from '@/components/ui/select';
-import { ACCOUNT_TYPES, needsBankName } from '@/features/accounts/account-types';
+import { ACCOUNT_TYPES } from '@/features/accounts/account-types';
 import { useSaveAccount } from '@/features/accounts/hooks';
 import { accountSchema } from '@/features/accounts/schemas';
-import { useFormApiErrors } from '@/hooks/use-form-api-errors';
+import { useFormErrors } from '@/hooks/use-form-errors';
+import { needsBankName } from '@/services/account-service';
 import type { Account } from '@/types/finance';
 
 const TYPE_OPTIONS = Object.entries(ACCOUNT_TYPES).map(([value, { label }]) => ({ value, label }));
@@ -31,7 +32,7 @@ export function AccountForm({ account, onSaved }: AccountFormProps) {
       opening_balance: account?.opening_balance ?? '',
     },
   });
-  const formError = useFormApiErrors(form, save.error);
+  const formError = useFormErrors(form, save.error);
   const type = useWatch({ control: form.control, name: 'type' });
   const submit = form.handleSubmit((values) => save.mutate(values, { onSuccess: onSaved }));
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { needsBankName } from '@/features/accounts/account-types';
+import { needsBankName } from '@/services/account-service';
 import { optionalText, requiredText, signedMoney } from '@/utils/form-schemas';
 
 export const accountSchema = z

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Follows a value once it has stopped changing, so typing does not send a request per letter. */
+/** Follows a value once it has stopped changing, so typing does not start a search per letter. */
 export function useDebouncedValue<T>(value: T, delayMs = 300): T {
   const [settled, setSettled] = useState(value);
   useEffect(() => {

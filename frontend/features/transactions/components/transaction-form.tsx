@@ -3,7 +3,9 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { AmountField } from '@/components/ui/amount-field';
 import { Button } from '@/components/ui/button';
+import { ChipField } from '@/components/ui/chips';
 import { DateField } from '@/components/ui/date-picker';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FormError } from '@/components/ui/form-error';
@@ -13,6 +15,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SelectField } from '@/components/ui/select';
 import { useAccounts } from '@/features/accounts/hooks';
 import { accountOptions } from '@/features/accounts/options';
+import { CategoryField } from '@/features/categories/components/category-field';
 import { useCategories } from '@/features/categories/hooks';
 import { groupCategories } from '@/features/categories/tree';
 import { useSaveTransaction } from '@/features/transactions/hooks';
@@ -21,14 +24,16 @@ import {
   transactionSchema,
   type TransactionFormValues,
 } from '@/features/transactions/schemas';
-import { useFormApiErrors } from '@/hooks/use-form-api-errors';
-import type { TransactionInput } from '@/services/transaction-service';
-import type { Transaction } from '@/types/finance';
+import { useFormErrors } from '@/hooks/use-form-errors';
+import type { Transaction, TransactionInput } from '@/types/finance';
 
 const TYPES = [
   { value: 'EXPENSE' as const, label: 'Expense' },
   { value: 'INCOME' as const, label: 'Income' },
 ];
+
+/** With more accounts than this, a list is easier to look through. */
+const MAX_CHIPS = 6;
 
 type TransactionFormProps = {
   /** The transaction being edited; leave out to create one. */
@@ -68,7 +73,7 @@ export function EntryForm(props: EntryFormProps) {
   const accounts = useAccounts();
   const categories = useCategories();
   const form = useForm({ resolver: zodResolver(transactionSchema), defaultValues });
-  const formError = useFormApiErrors(form, save.error);
+  const formError = useFormErrors(form, save.error);
   const [type, categoryId] = useWatch({ control: form.control, name: ['type', 'category_id'] });
 
   if (!accounts.data || !categories.data) {
@@ -100,6 +105,12 @@ export function EntryForm(props: EntryFormProps) {
     save.mutate(toTransactionInput(values), { onSuccess: onSaved }),
   );
 
+  const account = {
+    control: form.control,
+    name: 'account_id' as const,
+    label: type === 'INCOME' ? 'Account credited' : 'Paid from',
+  };
+
   return (
     <>
       <FormError message={formError} />
@@ -116,22 +127,15 @@ export function EntryForm(props: EntryFormProps) {
           }}
         />
       )}
-      <FormField
-        control={form.control}
-        name="amount"
-        label="Amount (₹)"
-        placeholder="0.00"
-        keyboardType="decimal-pad"
-      />
-      <SelectField
+      <AmountField control={form.control} name="amount" autoFocus={defaultValues.amount === ''} />
+      <CategoryField
         control={form.control}
         name="category_id"
-        label="Category"
-        options={groups.map(({ id: value, name: label }) => ({ value, label }))}
+        categories={groups}
         onChanged={() => form.setValue('subcategory_id', '')}
       />
       {subcategories.length > 0 && (
-        <SelectField
+        <ChipField
           control={form.control}
           name="subcategory_id"
           label="Subcategory (optional)"
@@ -139,12 +143,11 @@ export function EntryForm(props: EntryFormProps) {
           options={subcategories.map(({ id: value, name: label }) => ({ value, label }))}
         />
       )}
-      <SelectField
-        control={form.control}
-        name="account_id"
-        label={type === 'INCOME' ? 'Account credited' : 'Paid from'}
-        options={usable}
-      />
+      {usable.length <= MAX_CHIPS ? (
+        <ChipField {...account} options={usable} />
+      ) : (
+        <SelectField {...account} options={usable} />
+      )}
       <DateField control={form.control} name="occurred_on" label="Date" />
       {type === 'EXPENSE' && (
         <FormField control={form.control} name="merchant" label="Merchant (optional)" />

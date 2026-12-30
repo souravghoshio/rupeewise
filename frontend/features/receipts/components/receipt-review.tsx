@@ -3,9 +3,11 @@ import { Text } from 'react-native';
 import { Card } from '@/components/ui/card';
 import { DetailRow } from '@/components/ui/detail-row';
 import { Notice } from '@/components/ui/notice';
+import { QueryStatus } from '@/components/ui/query-status';
 import { toExpenseValues } from '@/features/receipts/form-values';
 import { useConfirmReceipt } from '@/features/receipts/hooks';
 import { EntryForm } from '@/features/transactions/components/transaction-form';
+import { useSuggestedAccount } from '@/features/transactions/hooks';
 import type { Receipt, ReceiptItem } from '@/types/receipt';
 import { formatMoney } from '@/utils/money';
 
@@ -14,6 +16,7 @@ type ReceiptReviewProps = { receipt: Receipt; onSaved: () => void };
 /** The details that were read, ready to be corrected. Nothing is saved until the user says so. */
 export function ReceiptReview({ receipt, onSaved }: ReceiptReviewProps) {
   const save = useConfirmReceipt(receipt.id);
+  const suggested = useSuggestedAccount();
   const duplicate = receipt.possible_duplicate;
   return (
     <>
@@ -32,13 +35,17 @@ export function ReceiptReview({ receipt, onSaved }: ReceiptReviewProps) {
           The items do not add up to the total. Please check the amount against your bill.
         </Notice>
       )}
-      <EntryForm
-        expenseOnly
-        defaultValues={toExpenseValues(receipt)}
-        save={save}
-        submitLabel="Add expense"
-        onSaved={onSaved}
-      />
+      {suggested.data === undefined ? (
+        <QueryStatus error={suggested.error} onRetry={suggested.refetch} />
+      ) : (
+        <EntryForm
+          expenseOnly
+          defaultValues={toExpenseValues(receipt, suggested.data)}
+          save={save}
+          submitLabel="Add expense"
+          onSaved={onSaved}
+        />
+      )}
       {(receipt.line_items.length > 0 || receipt.tax_amount) && (
         <Card>
           <Text accessibilityRole="header" className="text-lg font-semibold text-ink">

@@ -10,6 +10,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StackPage } from '@/components/ui/stack-page';
 import { colors } from '@/constants/theme';
 import { useCategories } from '@/features/categories/hooks';
+import { iconOf } from '@/features/categories/icons';
 import { groupCategories } from '@/features/categories/tree';
 import type { Category, EntryType } from '@/types/finance';
 
@@ -57,6 +58,7 @@ function CategoryLink({ category, isParent }: { category: Category; isParent?: b
       onPress={() => router.push(`/categories/${category.id}`)}
       className="h-11 flex-row items-center gap-3"
     >
+      {isParent && <Ionicons name={iconOf(category)} size={22} color={colors.primary} />}
       <View className="flex-1">
         <Text className={isParent ? 'text-lg font-semibold text-ink' : 'text-base text-ink'}>
           {category.name}

@@ -3,17 +3,20 @@ import { ActivityIndicator, Text } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { FormError } from '@/components/ui/form-error';
 import { StackPage } from '@/components/ui/stack-page';
 import { colors } from '@/constants/theme';
 import { BillPhotoView } from '@/features/receipts/components/bill-photo-view';
 import { ReceiptReview } from '@/features/receipts/components/receipt-review';
 import { useBillScan } from '@/features/receipts/hooks';
+import { useScannerKey } from '@/features/receipts/key-hooks';
 import { goBack } from '@/utils/navigation';
 
 export default function ScanBillScreen() {
   const scan = useBillScan();
   const { photo, receipt } = scan;
+  const { data: keyHint } = useScannerKey();
 
   if (photo && scan.isReading) {
     return (
@@ -27,7 +30,7 @@ export default function ScanBillScreen() {
     );
   }
 
-  if (photo && receipt?.status === 'NEEDS_REVIEW') {
+  if (photo && receipt) {
     return (
       <StackPage title="Check the details">
         <BillPhotoView photo={photo} />
@@ -41,7 +44,24 @@ export default function ScanBillScreen() {
     );
   }
 
-  const problem = scan.error?.message ?? receipt?.failure_reason;
+  if (keyHint === null) {
+    return (
+      <StackPage title="Scan bill">
+        <EmptyState
+          title="Set up the scanner first"
+          message="Bills are read by Google Gemini with your own free key. It takes about two minutes, once."
+          action={{ label: 'Add my key', onPress: () => router.push('/settings/scanner') }}
+        />
+        <Button
+          label="Add the expense yourself"
+          variant="secondary"
+          onPress={() => router.replace('/transactions/new?type=EXPENSE')}
+        />
+      </StackPage>
+    );
+  }
+
+  const problem = scan.error?.message;
   return (
     <StackPage title="Scan bill">
       {photo && <BillPhotoView photo={photo} />}

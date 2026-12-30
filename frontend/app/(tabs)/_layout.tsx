@@ -24,10 +24,10 @@ const TABS: { name: string; title: string; icon: IconName; activeIcon: IconName 
 export default function TabsLayout() {
   return (
     <Tabs
-      screenLayout={({ children }) => (
+      screenLayout={({ children, route }) => (
         <View className="flex-1">
           {children}
-          <AddTransactionButton />
+          {route.name !== 'profile' && <AddTransactionButton />}
         </View>
       )}
       screenOptions={{

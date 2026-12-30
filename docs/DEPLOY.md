@@ -1,4 +1,6 @@
-# Use RupeeWise away from your computer
+# Run the RupeeWise 1 backend on AWS
+
+> **You do not need this for RupeeWise 2**, which works on the phone alone. See the [README](../README.md) to install it. This guide goes with the version 1 app at commit `f66498e`.
 
 This puts the backend on AWS Lambda in your own AWS account and installs the app on your Android phone. Your data stays in Neon.
 

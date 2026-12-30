@@ -2,41 +2,15 @@
 
 Know your money. Own your choices.
 
-A personal finance tracker: an Expo (React Native) app in `frontend/` and a FastAPI + PostgreSQL API in `backend/`.
+A personal finance tracker for Android, built with Expo (React Native). Everything stays on your phone: no account, no server, no internet needed. Only the bill scanner goes online.
 
-**Status:** Phases 1 to 4 are built: register/login, accounts, income and expenses, categories, transfers, a searchable transaction history, the Home dashboard, Analytics, and the bill scanner. See [docs/SPEC.md](docs/SPEC.md) for the plan.
+It has accounts, income and expenses, categories, transfers, a searchable history, a dashboard, analytics, a bill scanner, a lock screen, and backup and restore. See [docs/SPEC.md](docs/SPEC.md) for the plan.
 
-## What you need
+`backend/` holds the API of version 1. The app does not use it any more; see [backend/README.md](backend/README.md).
 
-- Python 3.11 or newer
-- Node.js 22.13 or newer (an even-numbered version: 22, 24 or 26)
-- A free [Neon](https://neon.com) PostgreSQL database
-- The Expo Go app on your phone, supporting Expo SDK 58
+## Try it from your computer
 
-## 1. Start the backend
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-cp .env.example .env               # Windows PowerShell: Copy-Item .env.example .env
-```
-
-Fill in `backend/.env` (see the table below), then create the tables and start the API:
-
-```bash
-alembic upgrade head
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Open http://localhost:8000/health. `{"status":"ok"}` means the API and database are both working. Interactive API docs are at http://localhost:8000/docs.
-
-`--host 0.0.0.0` lets your phone reach the API over Wi-Fi.
-
-## 2. Start the app
-
-In a second terminal:
+You need Node.js 22.13 or newer (an even-numbered version: 22, 24 or 26) and the Expo Go app on your phone, supporting Expo SDK 58.
 
 ```bash
 cd frontend
@@ -46,88 +20,56 @@ npx expo start
 
 Scan the QR code with your phone, on the same Wi-Fi as your computer. Press `w` instead for a browser preview.
 
-If the phone says it could not reach RupeeWise, open `http://YOUR-COMPUTER-IP:8000/health` in the phone's browser. If that fails too, your firewall is probably blocking port 8000. The app cannot find the API by itself in Expo's `--tunnel` mode; set `EXPO_PUBLIC_API_URL` for that.
+Expo Go keeps its own copy of the data, separate from the installed app. Use it for trying things out, not for your real records.
 
-## 3. Use it away from home
+## Install it on your phone
 
-To run the backend on AWS Lambda and install the app on your phone, follow [docs/DEPLOY.md](docs/DEPLOY.md).
+You need a free [Expo account](https://expo.dev/signup). Expo builds the app on its servers.
 
-## Environment variables
+```bash
+cd frontend
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build -p android --profile phone
+```
 
-`backend/.env` (never commit it):
+Let Expo create the signing key when it asks. When the build finishes, open its link on your phone and install the APK. Android asks you to allow installs from your browser. `init` adds a project id to `app.json`; commit it.
 
-| Variable | Required | Meaning |
-| --- | --- | --- |
-| `DATABASE_URL` | Yes | Neon's pooled connection string |
-| `JWT_SECRET_KEY` | Yes | Signs logins, 32+ characters. Generate: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
-| `MIGRATION_DATABASE_URL` | No | Neon's direct string (no `-pooler`), used only by Alembic |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Login lifetime, default 10080 (7 days) |
-| `GEMINI_API_KEY` | For the bill scanner | See [Bill scanner](#bill-scanner). Without it the rest of the app works |
-| `GEMINI_MODEL` | No | The model that reads bills, default `gemini-3.1-flash-lite` |
-| `GEMINI_FALLBACK_MODELS` | No | Models to ask when that one is overloaded, separated by commas. Three free ones by default |
-| `ALLOW_REGISTRATION` | No | `false` closes new sign-ups, default `true` |
-| `CORS_ORIGINS` | No | Allowed browser origins, default `http://localhost:8081` |
-| `ENVIRONMENT` | No | `production` hides the API docs |
-| `TEST_DATABASE_URL` | For tests | A separate throwaway database with "test" in its name |
+**To update,** raise `versionCode` in `app.json`, run the `build` command again and install the new APK over the old one. Your data stays. Make a backup first, and never uninstall the app to update it: that deletes your data.
 
-`frontend/.env` (optional):
+## Your data
 
-| Variable | Meaning |
-| --- | --- |
-| `EXPO_PUBLIC_API_URL` | API address. Worked out automatically in development; required for release builds, where it should be `https://` |
+- It is in one SQLite database inside the app. Uninstalling the app or clearing its storage deletes it.
+- **Back it up:** Profile > Backup and restore > Make a backup file, and choose Google Drive. Home reminds you when transactions have been without a backup for a week.
+- **New phone:** install the app and choose Restore from a backup file on the first screen, then add your Gemini key again.
+- The backup is a readable file, so keep it private. It does not contain your Gemini key.
+- The CSV export is for spreadsheets. It cannot be restored from.
 
 ## Bill scanner
 
-Scan bill on the Home tab sends a photo to Google's Gemini API, fills in the details, and saves an expense only after you have checked them.
+It sends a photo to Google's Gemini API, fills in the details, and saves an expense only after you have checked them.
 
-1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). Leave billing off: the scanner then costs nothing, and stops for a while if you reach Google's free limits. AI Studio shows those limits.
-2. Put it in `backend/.env` as `GEMINI_API_KEY=...`. Never put it in `frontend/`, git or a chat.
-3. Restart the backend.
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). Leave billing off: the scanner then costs nothing, and stops for a while if you reach Google's free limits.
+2. In the app, open Profile > Bill scanner and paste it. Never put it in this repository or a chat.
 
-On the free plan [Google may use what you send](https://ai.google.dev/gemini-api/terms) to improve its products, and people may review it, so do not scan bills with medical, bank or identity details. The app sends the photo without its location data, plus the names of your expense categories. RupeeWise stores the details it read but not the photo.
+On the free plan [Google may use what you send](https://ai.google.dev/gemini-api/terms) to improve its products, and people may review it, so do not scan bills with medical, bank or identity details. The app sends the photo without its location data, plus the names of your expense categories. It keeps the details it read but not the photo.
 
-Google often answers 503 on the free plan, which means the model is overloaded and nothing is wrong with your key. The backend then asks the fallback models, for up to a minute in all.
-
-Google plans to [shut down](https://ai.google.dev/gemini-api/docs/deprecations) `gemini-3.1-flash-lite` on 7 May 2027; the fallback models take over then. If it withdraws others, choose another free one from its [pricing page](https://ai.google.dev/gemini-api/docs/pricing) and set `GEMINI_MODEL` or `GEMINI_FALLBACK_MODELS`. To use another provider, write a class like `GeminiBillReader`, return it from `get_bill_reader` in `backend/app/api/deps.py`, and correct the privacy text in `frontend/app/receipts/scan.tsx`.
-
-## Database migrations
-
-Run these in `backend/` with the virtual environment active:
-
-```bash
-alembic upgrade head                               # apply all migrations
-alembic revision --autogenerate -m "what changed"  # after editing app/models; read the result
-alembic check                                      # models and migrations agree?
-alembic downgrade -1                               # undo the last one (deletes its data)
-```
+Google often answers that a model is overloaded. The app then asks three other free models, for up to a minute in all. Google plans to [shut down](https://ai.google.dev/gemini-api/docs/deprecations) the first one, `gemini-3.1-flash-lite`, on 7 May 2027; the others take over then. The list is `MODELS` in `frontend/services/gemini.ts`.
 
 ## Tests
 
-Create a second database in Neon named `rupeewise_test` and set `TEST_DATABASE_URL`. **Its tables are dropped on every run.**
-
 ```bash
-cd backend && python -m pytest && ruff check .
-cd frontend && npm run typecheck
+cd frontend && npm test && npm run typecheck
 ```
 
-If ROS is installed, its packages break pytest through `PYTHONPATH`. Run `PYTHONPATH= python -m pytest` instead.
-
-No second Neon database? Docker works too:
-
-```bash
-docker run -d --rm --name rupeewise-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=rupeewise_test -p 127.0.0.1:5433:5432 postgres:17
-# TEST_DATABASE_URL=postgresql://postgres:test@127.0.0.1:5433/rupeewise_test
-```
+They run the real services and SQL in Node, with fakes for the phone's own modules. Google is never contacted. The fingerprint prompt, share sheet and camera can only be checked on a phone.
 
 ## How it fits together
 
-- **Backend:** `api` (HTTP) → `services` (rules) → `repositories` (queries) → `models` (tables).
-- **Isolation:** every table of user data carries `user_id`, and composite foreign keys make PostgreSQL itself reject a transaction that points at another user's account or category.
-- **Money:** `NUMERIC(14,2)`, always positive; the transaction type decides the sign. Balances are derived, never stored.
+- **Layers:** `app/` (screens) → `features/` (components and hooks) → `services/` (rules) → `repositories/` (SQL) → `database/` (connection, tables, migrations).
+- **Money:** whole paise in the database, text such as `"1500.50"` everywhere else, never a fraction of a JavaScript number. Amounts are positive; the type decides the sign. Balances are derived, never stored.
 - **Rules:** an account with history is archived rather than deleted, archived accounts take no new entries, a category in use cannot be deleted, and dates cannot be in the future.
-- **Analytics:** `/analytics/*` works every figure out from the transactions table for a given date range. Transfers are never counted, subcategories count under their parent, and the total balance includes archived accounts. A range that starts on the 1st is compared with the same days of the month before; any other range with the same number of days just before it. Weeks start on Monday.
-- **Receipts:** `POST /receipts/upload` reads a photo (base64 JPEG, PNG or WebP) and answers with `status` `NEEDS_REVIEW` or `FAILED`; `POST /receipts/{id}/confirm` turns it into an expense, once. The same photo is never read twice while it waits for review. Deleting the expense also forgets its receipt.
-- **Amounts in the API** are text, such as `"1500.50"`, so no client rounds them.
-- **Login limit:** 5 failed logins for one email from one address in 15 minutes, 30 from all addresses. They are counted in `login_attempts`, because Lambda keeps nothing between runs.
-- **Errors:** always `{"error": {"code", "message", "fields"}}`.
-- **Frontend:** screens in `app/`, feature code in `features/`, all network calls in `services/`, colours only in `constants/theme.ts`.
+- **Analytics:** worked out from the transactions for a given date range. Transfers are never counted, subcategories count under their parent, and the total balance includes archived accounts. A range that starts on the 1st is compared with the same days of the month before; any other range with the same number of days just before it. Weeks start on Monday.
+- **Bills:** the same photo is never sent twice or added twice. Deleting the expense also forgets its bill.
+- **Lock:** uses the phone's own fingerprint, face or PIN, when the app starts and after a minute away. The database itself is not encrypted by the app; Android keeps it private to the app.
+- **Ready for sync:** ids are unique across phones, every row has `updated_at`, and `deleted_records` remembers deletions.
