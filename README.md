@@ -6,7 +6,7 @@ A personal finance tracker for Android, built with Expo (React Native). Everythi
 
 It has accounts, income and expenses, categories, transfers, a searchable history, a dashboard, analytics, a bill scanner, a lock screen, and backup and restore. See [docs/SPEC.md](docs/SPEC.md) for the plan.
 
-`backend/` holds the API of version 1. The app does not use it any more; see [backend/README.md](backend/README.md).
+Version 1 used a hosted API. Its code is in the Git history, last in commit `7c3288f`, under `backend/`.
 
 ## Try it from your computer
 

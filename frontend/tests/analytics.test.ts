@@ -4,7 +4,7 @@ import { previousRange, splitPeriods } from '@/utils/periods';
 
 import { newPhone, type Phone } from './helpers';
 
-// The same history and expected figures as backend/tests/test_analytics.py.
+// The same history and expected figures as version 1's tests.
 
 const JANUARY = { date_from: '2026-01-01', date_to: '2026-01-31' };
 
