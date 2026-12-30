@@ -2,7 +2,7 @@
   "expo": {
     "name": "RupeeWise",
     "slug": "rupeewise",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.rupeewise.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#123B35",
         "foregroundImage": "./assets/android-icon-foreground.png",
