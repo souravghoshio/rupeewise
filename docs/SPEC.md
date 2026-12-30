@@ -50,7 +50,7 @@ Every figure comes from the database. Handle empty data.
 
 **API:** `POST /receipts/upload`, `GET /receipts/{id}`, `POST /receipts/{id}/confirm`
 
-Capture or pick an image, send it to the backend, extract merchant, date, total, tax, line items and a suggested category, show an editable review screen, and create the expense only after the user confirms.
+Capture or pick an image, send it to Gemini, extract merchant, date, total, tax, line items and a suggested category, show an editable review screen, and create the expense only after the user confirms.
 
 - Never save an unconfirmed expense automatically.
 - Handle poor images and failed extraction. Validate the total. Avoid duplicate receipts.

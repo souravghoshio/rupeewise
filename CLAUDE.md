@@ -2,7 +2,7 @@
 
 Read README.md for setup and docs/SPEC.md for requirements. Phases 1 to 4 and version 2 (offline first) are done; Phase 5 is next.
 
-The app runs on the phone alone. `backend/` is version 1's API, kept for later and not used by the app: leave it alone unless asked.
+The app runs on the phone alone; there is no backend. Version 1's API is only in the Git history, last in commit `7c3288f`.
 
 ## Working rules
 
@@ -26,8 +26,3 @@ The app runs on the phone alone. `backend/` is version 1's API, kept for later a
 - Charts over time go through `features/analytics/components/chart-frame.tsx`. `tslib` is listed in package.json only because react-native-gifted-charts needs it without declaring it.
 - Use theme classes (`bg-surface`, `text-ink-muted`), never raw hex values.
 - Run `npm test` and `npm run typecheck` in `frontend/`.
-
-## Backend (version 1)
-
-- Route → service → repository → model. Every query on user data filters by the current user's id.
-- A model change needs an Alembic migration. Run `python -m pytest` and `ruff check .` in `backend/`.
